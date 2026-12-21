@@ -119,12 +119,12 @@ setInterval(tick, 30000);
 
 // ---------- Admin review simulation ----------
 // Backend: an admin approves in the dashboard, the driver gets a push, account-status turns active.
-// Here a timer plays the admin 20 seconds after everything is submitted (switch off in the demo panel).
+// Here a timer plays the admin 10 seconds after everything is submitted (switch off in the demo panel).
 let reviewTimer = null;
 const watchReview = () => {
   const waiting = store.get().account.standing === "pending_review";
   if (waiting && demoNet.autoApprove && !reviewTimer) {
-    reviewTimer = setTimeout(() => { reviewTimer = null; if (store.get().account.standing === "pending_review" && demoNet.autoApprove) pushApproved(); }, 20000);
+    reviewTimer = setTimeout(() => { reviewTimer = null; if (store.get().account.standing === "pending_review" && demoNet.autoApprove) pushApproved(); }, 10000);
   } else if (!waiting && reviewTimer) { clearTimeout(reviewTimer); reviewTimer = null; }
 };
 store.subscribe(watchReview);
@@ -183,7 +183,7 @@ function paintDemo() {
     h("button.scn", { onclick: pushBankChanged, text: "Bank account changed (security push)" }),
     h("div.divider"),
     h("h4", { text: "Play the admin" }),
-    h("label", {}, h("input", { type: "checkbox", checked: demoNet.autoApprove, onchange: (e) => { demoNet.autoApprove = e.target.checked; watchReview(); } }), "Admin approves by itself, 20 s after submit"),
+    h("label", {}, h("input", { type: "checkbox", checked: demoNet.autoApprove, onchange: (e) => { demoNet.autoApprove = e.target.checked; watchReview(); } }), "Admin approves by itself, 10 s after submit"),
     h("button.scn", { onclick: pushApproved, text: "Approve all pending steps now" }),
     h("button.scn", { onclick: () => store.adminReject("documents", "Your ID photo was blurry. Retake it in good light."), text: "Reject identity (blurry)" }),
     h("button.scn", { onclick: () => store.update("account.standing", "suspended"), text: "Suspend account" }),

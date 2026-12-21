@@ -726,7 +726,7 @@ The prototype replaces the Dojah widget with its own screens. These are the call
 
 ### 19.4 Demo controls added
 - "Identity check (Dojah) results": force the next ID read to fail (glare, expired) or the next face check to fail (no match, sunglasses).
-- "Admin approves by itself, 20 s after submit": plays the admin. A push toast appears; tap it to see the approval screen. Switch it off to stay in review.
+- "Admin approves by itself, 10 s after submit": plays the admin. A push toast appears; tap it to see the approval screen. Switch it off to stay in review.
 
 ## 20. Going online and getting requests (checked in front-end-driver)
 - While online the app sends its location in the background (foreground service on Android, `flutter_background_service`) and keeps `is_online` in Firestore. The driver does not have to stay on Home.

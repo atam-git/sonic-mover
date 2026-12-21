@@ -365,8 +365,8 @@
 .poster.no { --g: var(--blush); --b: var(--blush-2); --t: var(--red); }
 .poster.wait { --g: #1b1112; --b: var(--deep); --t: #fff; }
 .poster .burst { position: absolute; left: 50%; top: 47%; width: 62cqw; translate: -50% -50%; fill: var(--b); animation: spin 80s linear infinite; }
-.poster .bar { position: absolute; left: 6cqw; right: 6cqw; top: 5.5cqw; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; animation: up 0.6s 0.2s var(--out) both; }
-.poster .bar img { height: 6.4cqw; width: auto; }
+.poster .pbar { position: absolute; left: 6cqw; right: 6cqw; top: 5.5cqw; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; animation: up 0.6s 0.2s var(--out) both; }
+.poster .pbar img { height: 6.4cqw; width: auto; }
 .poster .top { position: relative; padding-top: 15.5cqw; }
 .poster .small { font-family: var(--font-serif); font-style: italic; font-weight: 600; font-size: 6.6cqw; line-height: 1; display: block; margin-bottom: -0.6cqw; animation: up 0.7s 0.25s var(--out) both; }
 .poster .big { font-family: var(--font-display); font-style: italic; font-stretch: 125%; font-weight: 900; font-size: 14.5cqw; line-height: 0.92; letter-spacing: -0.03em; display: block; animation: up 0.8s 0.35s var(--out) both; }

@@ -15,7 +15,7 @@ export default function () {
   const poster = h("div.poster", { style: { margin: "0 auto", width: "min(320px, 100%)" }, html: `
     <svg class="burst" viewBox="-100 -100 200 200"><path d="${burstPath(12, 100, 64)}"/></svg>
     <span class="spark" style="left:12%;top:40%">${star("#fff")}</span><span class="spark" style="left:82%;top:56%;animation-delay:.6s">${star("#12B76A")}</span>
-    <div class="bar"><img src="assets/img/logo-white.png" alt="Sonic"><span class="tag"><i></i>Verified mover</span></div>
+    <div class="pbar"><img src="assets/img/logo-white.png" alt="Sonic"><span class="tag"><i></i>Verified mover</span></div>
     <div class="top"><span class="small">you're</span><span class="big">verified</span></div>
     <div class="face"><div class="c">${hasPhoto() ? `<img src="${PHOTO}" alt="" style="width:100%;height:100%;object-fit:cover">` : initials(d.name)}</div><span class="seal">${sealOk()}</span></div>
     <div class="who"><span class="name">${d.name}</span><span class="role">Mover, Lagos</span>
