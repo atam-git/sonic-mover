@@ -451,10 +451,6 @@
 .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; font-size: 11px; color: var(--muted); font-weight: 600; }
 .bars i { display: block; width: 100%; border-radius: 8px; background: var(--blush-2); min-height: 4px; transition: height 0.6s var(--out); }
 .bars div.today i { background: var(--red); }
-.rate-stars { display: flex; gap: 6px; justify-content: center; }
-.rate-stars button { color: var(--line); transition: transform 0.2s var(--ease), color 0.2s; }
-.rate-stars button.on { color: var(--org); transform: scale(1.12); }
-.rate-stars .ico { width: 40px; height: 40px; fill: currentColor; stroke: none; }
 .call-ring { width: 140px; height: 140px; }
 .badge-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); display: inline-block; }
 .poster { flex: none; }

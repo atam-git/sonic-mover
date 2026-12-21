@@ -742,3 +742,6 @@ The prototype replaces the Dojah widget with its own screens. These are the call
 - Map: live position moves along the leg (simulates the location the app reports every few seconds), ETA chip with minutes and km left, "Navigate" opens Google Maps or Waze (the driver's choice in Settings) with the target as destination.
 - A "Trip" tab with a green dot appears in the tab bar only while a trip is active. It opens the trip screen. The sticky bar was tried and removed.
 - Backend ask A15: an endpoint (or the existing active-order response) that returns the route polyline and ETA from the driver's current position, so the map shows a real route and the ETA is not estimated on the device.
+
+## 22. Trip completed
+- The post-delivery star rating is removed. The backend has no endpoint for a driver to rate a customer or vendor (only `GET /driver/rating` and `GET /driver/review` for ratings the driver receives). The screen is now a success screen: amount earned, "Delivery complete", Back to home, View wallet.
