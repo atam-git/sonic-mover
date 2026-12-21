@@ -11,15 +11,16 @@ export function enablePullRefresh(app, phone, onHomeRefresh) {
   phone.append(chip);
   let list = null, y0 = 0, x0 = 0, dy = 0, busy = false;
 
-  const NOT_HERE = "input, textarea, select, .slider, .sheet, .modal, .dialog, .photo-slot";
+  // Not from: form fields, sliders, photo slots, the trip sheet (it owns its gestures) and the swipe-to-confirm slider.
+  const NOT_HERE = "input, textarea, select, .slider, .slide, .photo-slot, .sheet-card, .grabber, .otp";
+  // Any screen can be pulled. The nearest scrolling area decides: if it is not at its top, scroll instead. No scrolling area (welcome, maps): pull.
   const scroller = (el) => {
     if (el.closest(NOT_HERE)) return null;
-    // Trip screen: the map and the sheet own the gestures
-    if (app.querySelector(".map-wrap") && app.querySelector(".sheet-card")) return null;
-    // Home: no list, the whole screen is a map. Pulling from anywhere on it counts.
-    if (app.querySelector(".home-bottom")) return { scrollTop: 0 };
-    const c = el.closest(".content, .scroll");
-    return c && app.contains(c) ? c : null;
+    for (let n = el; n && n !== app; n = n.parentElement) {
+      const o = getComputedStyle(n).overflowY;
+      if ((o === "auto" || o === "scroll") && n.scrollHeight > n.clientHeight + 1) return n;
+    }
+    return { scrollTop: 0 };
   };
   const show = (d, spin) => {
     chip.style.transform = `translate(-50%, ${Math.min(d, MAX) * 0.55}px) rotate(${d * 3}deg)`;
