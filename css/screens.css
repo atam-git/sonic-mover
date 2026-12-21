@@ -311,9 +311,9 @@
 
 .viewfinder { flex: 1; background: #120b0c; position: relative; display: grid; place-items: center; overflow: hidden; }
 .viewfinder .frame { width: 74%; border: 3px solid rgba(255,255,255,.9); }
-.viewfinder .oval { width: 62%; aspect-ratio: 3/4; border-radius: 50%; border-style: dashed; animation: spin 40s linear infinite; }
+.viewfinder .oval { width: 50%; aspect-ratio: 3/4; border-radius: 50%; border-style: dashed; margin-top: 44px; }
 .viewfinder .card-frame { aspect-ratio: 1.58; border-radius: 16px; }
-.viewfinder .hint { position: absolute; top: 16px; left: 16px; right: 16px; text-align: center; color: #fff; font-weight: 700; }
+.viewfinder .hint { position: absolute; top: 14px; left: 16px; right: 16px; text-align: center; color: #fff; font-weight: 700; }
 
 /* Checking list (animated, from the reference) */
 .scan { position: relative; width: 180px; aspect-ratio: 1; margin: 8px auto 20px; }
