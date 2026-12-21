@@ -1,4 +1,4 @@
-import { h, html, button, toast, sheet, confirmDialog, slideConfirm, otpInput } from "../ui.js";
+import { h, html, button, toast, sheet, confirmDialog, slideConfirm, otpInput, gateButton } from "../ui.js";
 import { icon } from "../icons.js";
 import * as store from "../store.js";
 import { go } from "../router.js";
