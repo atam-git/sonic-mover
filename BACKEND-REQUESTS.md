@@ -8,7 +8,7 @@ Already done by the backend and no longer asked: pushes for approval, rejection,
 
 | # | Change | Why | App until then |
 |---|---|---|---|
-| C3 | Stop returning `verification_code` to the driver (pickup response and Firestore) | The 4-digit handover code is the proof the customer is present. If the mover can read it, the check means nothing. The UI assumes the mover never sees it. | The mover types the code the customer reads out. The leak stays. |
+| C3 | Stop the driver reading `verification_code`. **Two parts:** (a) remove it from the `PUT /driver/orders/:id/pickup` response (safe now); (b) move it out of the shared Firestore `orderRequest/{order_id}` document (needs the customer app and vendor dashboard updated first, see "Not safe to ship alone" below) | The 4-digit handover code is the proof the customer is present. If the mover can read it, the check means nothing. The UI assumes the mover never sees it. | The mover types the code the customer reads out. The leak stays. |
 | A10 | `POST /driver/add-vehicle`: stop requiring `national_identification_number`, `nin_name`, `bvn_number` for `PUBLIC_TRANSPORT` | The identity check already collects them. Asking twice is the largest drop-off risk in the flow. | The app must send placeholders or ask again. |
 | C1 | One call to finish delivery: `PUT /order/complete` (multipart: code and proof photo) | Today proof upload and `next-status` are two requests. One can succeed while the other fails and leave the order half done. | Two calls, with a retry sheet. |
 | B1 / B2 | `POST /driver/bank-detail/resolve` and `GET /driver/banks` | Live "Is this you?" name before save, and a bank list the backend owns. The app hard-codes banks. | The app calls the existing lookup on save and keeps the bank list in code. |
@@ -51,3 +51,46 @@ Already done by the backend and no longer asked: pushes for approval, rejection,
 | A23 | Delete account: check the wallet balance, or return a flag | The server only blocks active orders. The app warns about money left. |
 | A8 | Selfie pre-check (`/driver/id-confirmation/precheck`) | Catch blurry or no-face photos before the admin sees them. |
 | A6 | `GET /driver/vehicle-config` | Types, required fields and file rules are hard-coded in the app. |
+
+---
+
+## Rollout safety: what can ship now without breaking the existing apps
+
+Checked against `sonic-back-end`, `front-end-driver`, `sonic-user-app` and `sonic-vendor-dashboard` (read only). The deciding question for each item: does an app that is already installed keep working, unchanged, after the backend change?
+
+### Safe to ship now (additive or looser)
+
+A change is safe when it is a new endpoint, a new optional field in a response, or a rule that is looser than before. Old apps ignore extra fields and never call new endpoints.
+
+- **New endpoints** (nothing calls them yet): B1, B2, B4, B5, A16, A18, A21 (driver `call-token`), A22, C1 (one-call complete; the old two-call flow keeps working), C6, C8, C4, C10, D1, D3, D4, D5, A3, A6, A8.
+- **New optional response fields:** A2 (`reason_code`, `fields[]`), A1 and A7 (`eta_hours`, `locked_reason`, `can_edit`, `edit_warning` in `account-status`), A4 (`accessToken`, `refreshToken` in `verify-otp`), A5 (`expires_in`, `resend_after`, `attempts_left`), A19 (a `title` field and an unread count on notifications), C2 and C7 (pickup coordinates, `items[]`, `fare_breakdown`, `expires_at`, `vendor_confirmed_pickup_at`), C5 (only the `min_offer`, `max_offer`, `suggested_offer` fields).
+- **Looser rules:** A10 (stop requiring NIN, NIN name and BVN for `PUBLIC_TRANSPORT`; the old app still sends them and they are still accepted), A17 (accept `0803...` and add the `+234` prefix on the server), B7 (also read the `earning-history` filter from the query string; keep reading the body as a fallback).
+- **C3 part (a) only:** remove `verification_code` from the pickup response. The driver app reads it as `data["verification_code"] ?? ""` (`order_model.dart:146`) and the delivery screen only uses what the mover types.
+- **B3:** confirm first what `POST /driver/wallet/withdraw` takes today. If it already needs only an amount, nothing changes.
+
+### Safe only if the old behaviour stays the default
+
+- **A19 pagination, per-item read:** keep returning the whole list when no `page` parameter is sent. `GET /driver/notification` returns everything today and the old app reads all of it.
+- **A12 (Dojah compare endpoint swap):** keep the response shape. The new endpoint scores differently, so the same selfie can pass today and fail after. Test with real samples and keep the thresholds configurable.
+- **A23 (delete account):** return a balance flag in the response but keep allowing the delete.
+
+### Not safe to ship alone (needs an app release, or a decision, first)
+
+1. **C3 part (b): removing the code from Firestore.**
+   - Where: `controllers/driver/order/pickup-order.controller.ts` (about lines 118 to 130) generates the code and writes it to Firestore `orderRequest/{order_id}`.
+   - Who reads it: the customer app reads `data['verification_code']` from that document (`sonic-user-app/lib/screens/order/track_order_screen.dart:463`, and `models/order/order_model.dart:118`). The vendor dashboard also reads it (`OrderCard.tsx`, `OrderDetailModal.tsx`, `completePickup.ts`).
+   - What breaks: customers stop seeing their handover code.
+   - Why a rule cannot fix it: Firestore rules apply per document. They cannot show one field to the customer and hide it from the driver.
+   - Fix: store the code where only the customer and vendor can read it (a separate document or a customer API), ship the customer app and vendor dashboard that read from there, then remove it from the shared document.
+2. **C5 server-side validation of the counter-offer.**
+   - Today `controllers/order/accept-order.controller.ts` (about line 120) only does `Number(offer)`. The driver app sends whatever the stepper value is (`delivery_details_buttons.dart`, `offer: price.value`).
+   - Rejecting out-of-range offers makes old-app bids fail with no useful message.
+   - Fix: ship the bounds as response fields, log violations, enforce only after the new app respects them.
+3. **A11 (enforce 18+).** The Dojah webhook has no age check and no screen to show a refusal. Enforcing changes outcomes for movers already mid-verification. Announce it, add the wording to the app first, then enforce.
+4. **C9 (driver cancel for vendor orders after accept).** It adds a new order state change that customers, vendors and payouts all see. **Not verified:** how the vendor dashboard and customer app react to it. Treat as unverified. Build it only with those apps updated alongside.
+5. **A23 as a hard block.** Refusing delete on balance is a new refusal that the old app has no screen for. Use the flag from the safe list instead.
+
+### Corrections made on 2026-12-21 to earlier statements
+
+- C3 was first described as fully safe. It is only safe for the API response, not for Firestore (item 1).
+- `GET /driver/dispatched-order` is a test helper. The earlier idea to build the request list on it was wrong (see A22).

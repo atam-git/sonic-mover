@@ -795,3 +795,7 @@ Open asks / gaps (backend does not supply these today):
 - **A21** `GET /driver/call-token` should accept a driver token (it checks `userId`).
 - **A22** A request-list endpoint for drivers (a real `dispatched-order` that returns all open requests near the mover with pickup, drop-off and coordinates). Today a request that arrives while the app is closed exists only in the push.
 - **A23** Delete account should check the wallet balance, or the app must warn (the prototype warns).
+
+## 26. Where the backend asks live now
+
+All backend asks are consolidated, ranked P0 to P2, with a rollout-safety section (safe now, safe with old default, not safe alone) in `BACKEND-REQUESTS.md`. Correction to §6 C3: the handover code is also written to the shared Firestore `orderRequest` document, which the customer app and vendor dashboard read, so it cannot be removed from there without updating those apps. Only the pickup API response can drop it today.

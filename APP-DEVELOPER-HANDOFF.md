@@ -410,3 +410,9 @@ Build against what exists today. Where something is missing, the prototype notes
 - OTP is 6 digits. Names validated. Forgot password is a link flow.
 - No invented fields: no withdrawal PIN, fee or minimum text, mover rank.
 - Touch targets at least 48 px, labels on every input, reduce-motion respected.
+
+## 14. Related documents
+
+- `BACKEND-REQUESTS.md`: every backend change the redesign wants, ranked, with what is safe to ship now without breaking installed apps. Read its "Rollout safety" section before assuming a field or endpoint exists.
+- `PLAN.md`: the full audit, rationale and detailed backend findings (§24 to §26).
+- Handover code note: until the backend moves `verification_code` out of the shared Firestore order document, the driver app can still read it. Do not display it anywhere; the mover types what the customer says.
