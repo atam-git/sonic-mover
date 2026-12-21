@@ -28,7 +28,7 @@ export default function () {
   const advance = () => (i < SLIDES.length - 1 ? (i++, paint()) : finish());
   const root = h("div.hero", { style: { backgroundImage: "url(assets/img/splash_image_sonic.jpg)" } },
     h("div.row.between", { style: { position: "absolute", top: "calc(var(--safe-top) + 16px)", left: "24px", right: "24px", zIndex: 2 } },
-      h("img.logo", { src: "assets/img/sonic-logo.png", alt: "Sonic", style: { background: "#fff", borderRadius: "10px", padding: "4px 8px", height: "36px" } }),
+      h("img.logo", { src: "assets/img/sonic-logo.png", alt: "Sonic", style: { background: "#fff", borderRadius: "10px", padding: "6px 12px", height: "68px" } }),
       h("button.btn.btn-sm.btn-ghost", { style: { color: "#fff" }, onclick: finish, text: "Skip" })),
     h("div.stack.gap-4", {}, art, title, text, dots,
       h("div.stack.gap-2.mt-4", {}, next,
