@@ -754,7 +754,7 @@ The prototype replaces the Dojah widget with its own screens. These are the call
 
 Read from `sonic-back-end` (read only). The prototype was changed to match:
 
-- **OTP is 5 digits**, valid 5 minutes (`OTP_EXPIRED` 400, `OTP_NOT_FOUND` 404). Demo code is `12345`.
+- **OTP is 6 digits** (`generateOTP()` default), valid 5 minutes (`OTP_EXPIRED` 400, `OTP_NOT_FOUND` 404). Demo code is `123456`.
 - **Signup**: `initial-register`, then `select-method-register` (driver picks **email or SMS**), then `verify-otp`. The signup form has a "Send my verification code by" switch.
 - **Names**: letters, spaces, `'` and `-` only, max 50. Password 8 to 100 characters.
 - **Forgot password** emails a reset **link** (token valid 5 minutes). There is no code to type, so the OTP step became a "check your email" screen.
