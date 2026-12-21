@@ -19,7 +19,16 @@ export default function (ctx) {
   const timer = setInterval(() => { if (--left.v <= 0) { clearInterval(timer); toast("This request expired", { type: "warning" }); store.update("orders.incoming", (l) => l.filter((x) => x.id !== o.id)); go("/home", { replace: true }); } }, 1000);
   ctx.onCleanup(() => clearInterval(timer));
   const diff = h("div.small.muted.center", { text: "Customer's offer" });
-  const map = h("div", { style: { position: "relative", height: "120px", flex: "none" }, html: mapSvg({ pins: [{ x: o.pickup.x, y: o.pickup.y, color: "#17110f", label: "Pickup" }, { x: o.dropoff.x, y: o.dropoff.y, color: "#ed1b24", label: "Drop-off" }], route: routePath(o.pickup, o.dropoff) }) });
+  const map = h("div.map-strip", { html: mapSvg({ pins: [{ x: o.pickup.x, y: o.pickup.y, color: "#17110f", label: "Pickup" }, { x: o.dropoff.x, y: o.dropoff.y, color: "#ed1b24", label: "Drop-off" }], route: routePath(o.pickup, o.dropoff) }) });
+  // Frame the map on the two pins so neither is cut off.
+  const svg = map.querySelector("svg");
+  if (svg) {
+    const { pickup: a, dropoff: b } = o, ratio = 2.6;
+    let hh = Math.max((Math.abs(a.y - b.y)) + 26, (Math.abs(a.x - b.x) + 30) / ratio, 24);
+    const ww = hh * ratio;
+    svg.setAttribute("viewBox", `${(a.x + b.x) / 2 - ww / 2} ${(a.y + b.y) / 2 - hh / 2} ${ww} ${hh}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  }
   const accept = button(vendor ? `Accept ${naira(offer)}` : "Send my offer", { onClick: async () => {
     clearInterval(timer);
     await call(() => {}, { ms: 700 });
