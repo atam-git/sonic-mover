@@ -1,3 +1,4 @@
+import { hasPhoto, PHOTO } from "../avatar.js";
 import { h, html, button } from "../ui.js";
 import * as store from "../store.js";
 import { go } from "../router.js";
@@ -16,7 +17,7 @@ export default function () {
     <span class="spark" style="left:12%;top:40%">${star("#fff")}</span><span class="spark" style="left:82%;top:56%;animation-delay:.6s">${star("#12B76A")}</span>
     <div class="bar"><img src="assets/img/logo-white.png" alt="Sonic"><span class="tag"><i></i>Verified mover</span></div>
     <div class="top"><span class="small">you're</span><span class="big">verified</span></div>
-    <div class="face"><div class="c">${initials(d.name)}</div><span class="seal">${sealOk()}</span></div>
+    <div class="face"><div class="c">${hasPhoto() ? `<img src="${PHOTO}" alt="" style="width:100%;height:100%;object-fit:cover">` : initials(d.name)}</div><span class="seal">${sealOk()}</span></div>
     <div class="who"><span class="name">${d.name}</span><span class="role">Mover, Lagos</span>
       <div class="st"><div><b>${d.trips}</b><span>Trips</span></div><div><b>${d.rating}</b><span>Rating</span></div><div><b>${new Date(d.since).getFullYear()}</b><span>Mover since</span></div></div></div>
     <span class="shine"></span>` });

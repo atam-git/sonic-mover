@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Profile photo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d9cf"/><stop offset="1" stop-color="#e9b9a8"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3c"/><stop offset="1" stop-color="#744a30"/></linearGradient>
+    <clipPath id="c"><circle cx="100" cy="100" r="100"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="200" height="200" fill="url(#bg)"/>
+    <!-- shoulders and jacket -->
+    <path d="M18 210c4-44 38-62 82-62s78 18 82 62z" fill="#1c1416"/>
+    <path d="M78 150l22 26 22-26-8-6h-28z" fill="#ED1B24"/>
+    <!-- neck -->
+    <path d="M84 128h32v28c-6 8-26 8-32 0z" fill="#6b4329"/>
+    <!-- ears -->
+    <ellipse cx="60" cy="98" rx="7" ry="11" fill="#744a30"/><ellipse cx="140" cy="98" rx="7" ry="11" fill="#744a30"/>
+    <!-- head -->
+    <path d="M64 88c0-30 16-46 36-46s36 16 36 46c0 32-16 50-36 50s-36-18-36-50z" fill="url(#skin)"/>
+    <!-- hair -->
+    <path d="M62 86c-4-34 14-52 38-52 26 0 42 18 38 52-3-14-10-22-18-26-14 6-38 6-52 0-3 6-5 16-6 26z" fill="#15100f"/>
+    <!-- brows and eyes -->
+    <path d="M78 87q8-5 16-1M106 86q8-4 16 1" stroke="#15100f" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <ellipse cx="86" cy="98" rx="4.2" ry="4.6" fill="#15100f"/><ellipse cx="114" cy="98" rx="4.2" ry="4.6" fill="#15100f"/>
+    <circle cx="87.4" cy="96.4" r="1.4" fill="#fff"/><circle cx="115.4" cy="96.4" r="1.4" fill="#fff"/>
+    <!-- nose and smile -->
+    <path d="M100 100c-2 8-5 12-2 14 2 1.5 8 1.5 10 0" stroke="#5a3822" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M86 120q14 12 28 0" stroke="#3a1f12" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <path d="M88 121q12 8 24 0q-4 9-12 9t-12-9z" fill="#f4eae4" opacity=".95"/>
+    <!-- light stubble -->
+    <path d="M76 120c4 16 14 20 24 20s20-4 24-20c-4 8-12 12-24 12s-20-4-24-12z" fill="#15100f" opacity=".18"/>
+  </g>
+</svg>

@@ -727,3 +727,11 @@ The prototype replaces the Dojah widget with its own screens. These are the call
 ### 19.4 Demo controls added
 - "Identity check (Dojah) results": force the next ID read to fail (glare, expired) or the next face check to fail (no match, sunglasses).
 - "Admin approves by itself, 20 s after submit": plays the admin. A push toast appears; tap it to see the approval screen. Switch it off to stay in review.
+
+## 20. Going online and getting requests (checked in front-end-driver)
+- While online the app sends its location in the background (foreground service on Android, `flutter_background_service`) and keeps `is_online` in Firestore. The driver does not have to stay on Home.
+- A new order reaches the driver as an FCM push of type `NEW_ORDER` (`sonic-back-end/src/utils/notifyDriversNewOrder.ts`). App open: shown as an in-app overlay card (`OverlayHelper.showNewOrderNotification`). App in the background or closed: shown as a system notification. Tapping it opens the app.
+- The prototype copy "Stay on this screen" was wrong. It now says "You can leave this screen. We will alert you."
+- Demo: "Requests arrive by themselves, 8 s after going online" (on by default) plays the backend. The request shows as a toast from any tab.
+- Profile picture: the Dojah selfie (webhook writes `picture`). The prototype shows initials until the face check is submitted, then a generated portrait (`assets/img/avatar.svg`).
+- Settings has "Clear saved data and restart". It erases the prototype's localStorage and returns to the first launch. The theme choice is kept.

@@ -1,3 +1,4 @@
+import { avatarProps } from "../avatar.js";
 import { h, html, button, toast, sheet, dialog } from "../ui.js";
 import { icon } from "../icons.js";
 import * as store from "../store.js";
@@ -44,7 +45,7 @@ export default function (ctx) {
     const first = incoming[0];
     mapEl.innerHTML = mapSvg({ me: { x: 45, y: 52 }, pins: showReq ? [{ x: first.pickup.x, y: first.pickup.y, color: "#0f1222" }] : [], route: showReq ? routePath({ x: 45, y: 52 }, first.pickup) : null });
     top.replaceChildren(
-      h("button.avatar.avatar-md", { onclick: () => go("/account"), "aria-label": "Account", style: { width: "48px", height: "48px", boxShadow: "var(--shadow-2)" }, text: initials(s.driver.name) }),
+      h("button.avatar.avatar-md", { onclick: () => go("/account"), "aria-label": "Account", style: { width: "48px", height: "48px", boxShadow: "var(--shadow-2)" }, ...avatarProps(s) }),
       h("div.online-pill.grow", {}, h("span.dot-live" + (s.online ? ".on" : "")), h("span.grow", { text: s.online ? "You are online" : "You are offline" }),
         h("button.switch", { role: "switch", "aria-checked": String(s.online), "aria-label": "Go online", onclick: toggleOnline })),
       h("button.icon-btn.raised", { "aria-label": "Notifications", html: icon("bell"), onclick: () => go("/notifications") }));
@@ -56,7 +57,7 @@ export default function (ctx) {
       kids.push(requestCard(incoming[0]));
       if (incoming.length > 1) kids.push(h("button.chip.chip-dark", { style: { alignSelf: "center", minHeight: "34px", padding: "0 14px", boxShadow: "var(--shadow-2)" }, onclick: () => store.update("orders.incoming", (l) => [...l.slice(1), l[0]]), text: `${incoming.length - 1} more nearby · tap to switch` }));
     }
-    else if (s.online) kids.push(h("div.card.row.gap-3", {}, h("div.avatar.pulse", { html: icon("search"), style: { background: "var(--action-tint)", color: "var(--action-press)" } }), h("div.grow", {}, h("b", { text: "Looking for trips" }), h("div.small.muted", { text: "Stay on this screen. We will alert you." }))));
+    else if (s.online) kids.push(h("div.card.row.gap-3", {}, h("div.avatar.pulse", { html: icon("search"), style: { background: "var(--action-tint)", color: "var(--action-press)" } }), h("div.grow", {}, h("b", { text: "Looking for trips" }), h("div.small.muted", { text: "You can leave this screen. We will alert you." }))));
     else if (store.canGoOnline(s)) kids.push(h("div.card.stack.gap-2", {}, h("div.muted.small", { text: greeting() + ", " + s.driver.first_name }), h("div.bold", { text: "Go online to receive trips" })));
     bottom.replaceChildren(...kids);
   };

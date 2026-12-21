@@ -126,6 +126,22 @@ const watchReview = () => {
 store.subscribe(watchReview);
 watchReview();
 
+// ---------- Trip requests ----------
+// Backend: while the driver is online the app reports its location in the background. When an order is created the
+// backend sends an FCM push (type NEW_ORDER). In the app it shows as an overlay card. With the app closed or in the
+// background it shows as a system notification, and a tap opens the app. The driver does not need to stay on Home.
+// Here a timer plays the backend: 8 seconds after going online with nothing pending, a request arrives.
+let reqTimer = null;
+const watchRequests = () => {
+  const s = store.get();
+  const idle = s.online && !s.orders.active && !s.orders.incoming.length && store.canGoOnline(s);
+  if (idle && demoNet.autoRequests && !reqTimer) {
+    reqTimer = setTimeout(() => { reqTimer = null; const x = store.get(); if (x.online && !x.orders.active && !x.orders.incoming.length && demoNet.autoRequests) pushNewRequest(); }, 8000);
+  } else if (!idle && reqTimer) { clearTimeout(reqTimer); reqTimer = null; }
+};
+store.subscribe(watchRequests);
+watchRequests();
+
 // ---------- Demo panel ----------
 const SCEN = [
   ["fresh", "First launch (onboarding)"],
@@ -157,6 +173,7 @@ function paintDemo() {
     h("button.scn", { onclick: () => { demoNet.faceFail = "sunglasses"; toast("Next face check: sunglasses", { type: "info" }); }, text: "Next face check fails: sunglasses" }),
     h("div.divider"),
     h("h4", { text: "Push and events" }),
+    h("label", {}, h("input", { type: "checkbox", checked: demoNet.autoRequests, onchange: (e) => { demoNet.autoRequests = e.target.checked; watchRequests(); } }), "Requests arrive by themselves, 8 s after going online"),
     h("button.scn", { onclick: pushNewRequest, text: "New request arrives" }),
     h("button.scn", { onclick: () => pushCustomerMessage(), text: "Customer sends a message" }),
     h("button.scn", { onclick: pushBankChanged, text: "Bank account changed (security push)" }),

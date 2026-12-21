@@ -1,3 +1,4 @@
+import { avatarProps } from "../avatar.js";
 import { h, html, field, button, toast, pageHeader, confirmDialog, gateButton } from "../ui.js";
 import { icon } from "../icons.js";
 import * as store from "../store.js";
@@ -27,7 +28,7 @@ export default function () {
   } });
   gateButton(save, () => first.valid && last.valid && (first.value !== d.first_name || last.value !== d.last_name));
   return h("div.stack", { style: { flex: 1, minHeight: 0 } }, pageHeader({ title: "Profile" }),
-    h("div.content.stack.gap-4", {}, h("div.center.stack.gap-2", { style: { alignItems: "center" } }, h("div.avatar.avatar-lg", { text: initials(d.name) }), h("span.small.muted", { text: "Your profile photo is your verification selfie." })),
+    h("div.content.stack.gap-4", {}, h("div.center.stack.gap-2", { style: { alignItems: "center" } }, h("div.avatar.avatar-lg", { ...avatarProps() }), h("span.small.muted", { text: "Your profile photo is your verification selfie." })),
       first.el, last.el, email.el, phone.el, h("p.small.muted", { text: `To change your email or phone, contact ${SUPPORT.email}.` })),
     h("div.footer-bar", {}, save));
 }

@@ -1,5 +1,5 @@
 // Mock API. Resolves after a simulated delay, can fail on demand (demo panel). Shapes mirror the real backend.
-const demo = { latency: 450, failNext: false, offline: false, idFail: null, faceFail: null, autoApprove: true };
+const demo = { latency: 450, failNext: false, offline: false, idFail: null, faceFail: null, autoApprove: true, autoRequests: true };
 export const demoNet = demo;
 
 export class ApiError extends Error {

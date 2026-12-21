@@ -1,3 +1,4 @@
+import { avatarProps } from "../avatar.js";
 import { h, html, button, confirmDialog } from "../ui.js";
 import { icon } from "../icons.js";
 import * as store from "../store.js";
@@ -15,7 +16,7 @@ export default function (ctx) {
   const next = nextStep(s);
   const st = s.account.standing;
   const pass = h("div.stack", { style: { alignItems: "center", gap: "10px" } },
-    h("div.avatar.avatar-lg", { text: initials(d.name), style: { border: "4px solid #fff", boxShadow: "0 10px 24px -8px rgba(60,0,4,.4)" } }),
+    h("div.avatar.avatar-lg", { ...avatarProps(), style: { border: "4px solid #fff", boxShadow: "0 10px 24px -8px rgba(60,0,4,.4)" } }),
     h("div.stat-grid", { style: { width: "100%" } }, ...[[d.trips, "Trips"], ["★ " + d.rating, "Rating"], [new Date(d.since).getFullYear(), "Mover since"]].map(([v, l]) => h("div.stat", {}, h("b", { text: String(v) }), h("span", { text: l })))));
   const verifyRow = st === "active" ? row("shieldcheck", "Verified mover", "All 4 steps done", "/verify", "success", h("span.chip.chip-success", { text: "Verified" }))
     : row("shield", st === "pending_review" ? "Verification in review" : "Finish verification", st === "action_required" ? "One step needs fixing" : `${done} of ${total} steps done`, "/verify", st === "action_required" ? "danger" : "action", h("span.chip." + (st === "pending_review" ? "chip-warning" : st === "action_required" ? "chip-danger" : "chip-action"), { text: st === "pending_review" ? "In review" : st === "action_required" ? "Fix" : "Continue" }));
