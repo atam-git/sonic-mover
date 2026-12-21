@@ -33,6 +33,9 @@ export function pushCustomerMessage(text = "Hello, I am at the gate. Please call
   }
 }
 
+// Admin approved the account: backend sends a push and account-status flips to active. Tap goes to the celebration.
 export function pushApproved() {
   store.adminApproveAll();
+  add({ kind: "account", title: "You are approved", body: "Your account is verified. You can go online." });
+  toast("Tap to see it. You can go online now.", { type: "success", title: "You are approved", ms: 7000, onClick: () => go("/verify/approved") });
 }

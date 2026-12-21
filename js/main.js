@@ -4,7 +4,7 @@ import "./theme.js";
 import { icon } from "./icons.js";
 import { h, html, toast } from "./ui.js";
 import { demoNet } from "./api.js";
-import { pushNewRequest, pushBankChanged, pushCustomerMessage } from "./push.js";
+import { pushNewRequest, pushBankChanged, pushCustomerMessage, pushApproved } from "./push.js";
 
 const AUTH_PATHS = ["/splash", "/welcome", "/signup", "/otp", "/login", "/forgot", "/forgot/otp", "/forgot/reset", "/signup/done"];
 
@@ -113,6 +113,19 @@ const tick = () => {
 tick();
 setInterval(tick, 30000);
 
+// ---------- Admin review simulation ----------
+// Backend: an admin approves in the dashboard, the driver gets a push, account-status turns active.
+// Here a timer plays the admin 20 seconds after everything is submitted (switch off in the demo panel).
+let reviewTimer = null;
+const watchReview = () => {
+  const waiting = store.get().account.standing === "pending_review";
+  if (waiting && demoNet.autoApprove && !reviewTimer) {
+    reviewTimer = setTimeout(() => { reviewTimer = null; if (store.get().account.standing === "pending_review" && demoNet.autoApprove) pushApproved(); }, 20000);
+  } else if (!waiting && reviewTimer) { clearTimeout(reviewTimer); reviewTimer = null; }
+};
+store.subscribe(watchReview);
+watchReview();
+
 // ---------- Demo panel ----------
 const SCEN = [
   ["fresh", "First launch (onboarding)"],
@@ -137,13 +150,20 @@ function paintDemo() {
     h("label", {}, h("input", { type: "checkbox", checked: demoNet.offline, onchange: (e) => { demoNet.offline = e.target.checked; paintOffline(); } }), "Simulate offline"),
     h("button.scn", { onclick: () => { demoNet.failNext = true; } , text: "Fail next request" }),
     h("div.divider"),
+    h("h4", { text: "Identity check (Dojah) results" }),
+    h("button.scn", { onclick: () => { demoNet.idFail = "glare"; toast("Next ID read: glare", { type: "info" }); }, text: "Next ID read fails: glare" }),
+    h("button.scn", { onclick: () => { demoNet.idFail = "expired"; toast("Next ID read: expired", { type: "info" }); }, text: "Next ID read fails: expired ID" }),
+    h("button.scn", { onclick: () => { demoNet.faceFail = "nomatch"; toast("Next face check: no match", { type: "info" }); }, text: "Next face check fails: no match" }),
+    h("button.scn", { onclick: () => { demoNet.faceFail = "sunglasses"; toast("Next face check: sunglasses", { type: "info" }); }, text: "Next face check fails: sunglasses" }),
+    h("div.divider"),
     h("h4", { text: "Push and events" }),
     h("button.scn", { onclick: pushNewRequest, text: "New request arrives" }),
     h("button.scn", { onclick: () => pushCustomerMessage(), text: "Customer sends a message" }),
     h("button.scn", { onclick: pushBankChanged, text: "Bank account changed (security push)" }),
     h("div.divider"),
     h("h4", { text: "Play the admin" }),
-    h("button.scn", { onclick: () => store.adminApproveAll(), text: "Approve all pending steps" }),
+    h("label", {}, h("input", { type: "checkbox", checked: demoNet.autoApprove, onchange: (e) => { demoNet.autoApprove = e.target.checked; watchReview(); } }), "Admin approves by itself, 20 s after submit"),
+    h("button.scn", { onclick: pushApproved, text: "Approve all pending steps now" }),
     h("button.scn", { onclick: () => store.adminReject("documents", "Your ID photo was blurry. Retake it in good light."), text: "Reject identity (blurry)" }),
     h("button.scn", { onclick: () => store.update("account.standing", "suspended"), text: "Suspend account" }),
     h("div.divider"),

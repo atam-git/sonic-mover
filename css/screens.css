@@ -458,3 +458,8 @@
 .badge-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); display: inline-block; }
 .poster { flex: none; }
 .stat b { font-size: 1rem; white-space: nowrap; }
+
+/* Failed check item */
+.clist li.bad { color: var(--ink); background: var(--invalid-bg); }
+.clist li.bad .dot { background: var(--danger); border-color: var(--danger); color: #fff; }
+.clist li.bad .dot svg { opacity: 1; }

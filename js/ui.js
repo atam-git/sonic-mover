@@ -45,13 +45,14 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const layer = () => document.getElementById("layer");
 
 let toastBox;
-export function toast(message, { type = "info", title = "", ms = 3200 } = {}) {
+export function toast(message, { type = "info", title = "", ms = 3200, onClick = null } = {}) {
   if (!toastBox) {
     toastBox = h("div.toasts", { role: "status", "aria-live": "polite" });
     layer().append(toastBox);
   }
   const ic = { success: "shieldcheck", error: "alert", info: "info", warning: "alert" }[type];
   const t = h("div.toast." + type, {}, html(icon(ic)), h("div", {}, title && h("span.t-title", { text: title }), message));
+  if (onClick) { t.style.cursor = "pointer"; t.setAttribute("role", "button"); t.onclick = () => { t.remove(); onClick(); }; }
   toastBox.append(t);
   requestAnimationFrame(() => t.classList.add("show"));
   setTimeout(() => {

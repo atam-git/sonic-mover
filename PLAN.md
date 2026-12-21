@@ -698,3 +698,32 @@ Yes, chat exists: `POST /driver/chat { order_id, message }`, real-time messages 
 ### 18.2 Submit buttons are gated
 
 A primary button stays disabled until its form can be submitted (`gateButton` in `js/ui.js`): login, signup, both OTP screens, forgot, reset, change password, profile (also needs a change), vehicle (per type), bank (needs a passed or unavailable lookup), withdraw (amount in range), delivery code (4 digits).
+
+## 19. Identity check without the Dojah widget (checked against Dojah docs)
+
+The prototype replaces the Dojah widget with its own screens. These are the calls such a UI would make. Source: docs.dojah.io (face compare, liveness, document analysis, EasyOnboard).
+
+### 19.1 What the docs say
+- Widget flow (documented): server calls `POST /api/v1/kyc/verification/initiate` with `type` of `photo_id_with_selfie`, `nin_with_selfie` or `bvn_with_selfie`. Dojah returns a `ucode` and `reference_id`. The client opens the session by `ucode`. The result arrives on the `kyc_widget` webhook, or by `GET /api/v1/kyc/verification?reference_id=`. Statuses: Ongoing, Pending, Completed, Failed, Abandoned. Opening the widget by `widget_id` alone (what the Flutter app does now) is marked deprecated in the docs.
+- The docs do not list the widget's inner steps, and do not describe a custom-UI sequence. The sequence below is our inference. Confirm it with Dojah before building.
+- Direct primitives:
+  - `POST /api/v1/document/analysis`: body `input_type`, `imagefrontside`, optional `imagebackside`, `document_type`. Returns `entity.status.overall_status` (1 valid, 0 invalid), reason, expiry, and `text_data` (name, birth date and so on).
+  - `POST /api/v1/ml/liveness`: body `image` (base64). Returns `liveness_check` (bool), `liveness_probability`, face details (sunglasses, eyeglasses, multiface, brightness, sharpness).
+  - `POST /api/v1/face/compare/document`: body `face` and `document` (each `image` + `image_type`). Returns `confidence_value` (0 to 100), `match`, and flags `photoId_glare`, `photoId_image_blurry`, `selfie_glare`, `selfie_image_blurry`, `sunglasses`. The docs call 90+ a strong match and 60+ a success, and say to tune it.
+- `POST /api/v1/kyc/photoid/verify`, which `sonic-back-end/src/utils/dojah.ts` (`selfiePhotoId`) calls, is documented as replaced by `/api/v1/face/compare/document`. Move to the new endpoint (ask A12).
+
+### 19.2 Prototype screens and the call behind each
+1. Permission sheet (camera, microphone).
+2. Pick the ID type, capture the front. Screen "Checking": reading, genuine, not expired. This is document analysis. Failures shown: glare or blur, expired.
+3. "We read your ID": name, ID type, status. Read-only. Driver confirms or retakes.
+4. Face check (step 3): look at the camera, hold still, photo. Checks: face found, live person, matches the ID photo. This is liveness plus face compare. The driver does NOT hold the ID (the old "selfie with your ID" copy was wrong for Dojah). Failures shown: sunglasses or hat, no face, no match.
+5. Review. An admin approves, the driver gets a push, `GET /driver/account-status` turns active.
+
+### 19.3 Backend asks
+- A12: use `/api/v1/face/compare/document` instead of `/kyc/photoid/verify`.
+- A13: endpoint that takes the ID image and the live photo, runs analysis, liveness and compare, and returns one result with a reason code (`glare`, `blurry`, `expired`, `sunglasses`, `no_face`, `no_match`). Store the thresholds on the server. The webhook still fills name, date of birth and picture.
+- A14: send a push to the driver when an admin approves or rejects, and let the app open the approval screen from it.
+
+### 19.4 Demo controls added
+- "Identity check (Dojah) results": force the next ID read to fail (glare, expired) or the next face check to fail (no match, sunglasses).
+- "Admin approves by itself, 20 s after submit": plays the admin. A push toast appears; tap it to see the approval screen. Switch it off to stay in review.
