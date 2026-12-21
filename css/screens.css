@@ -258,7 +258,7 @@
   color: var(--muted);
 }
 .step-card.s-verified .num { background: var(--ok); color: #fff; transform: scale(1.04); }
-.step-card.s-verified { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ok) 35%, white); }
+.step-card.s-verified { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ok) 35%, var(--card)); }
 .step-card.s-under_review .num { background: var(--org); color: #fff; }
 .step-card.s-needs_fixing { box-shadow: inset 0 0 0 2px var(--red); background: var(--invalid-bg); }
 .step-card.s-needs_fixing .num { background: var(--red); color: #fff; }
@@ -287,7 +287,7 @@
   transition: box-shadow var(--t-fast), background var(--t-fast), transform 0.15s;
 }
 .choice:active { transform: scale(0.97); }
-.choice[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--red); background: color-mix(in srgb, var(--red) 5%, white); }
+.choice[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--red); background: color-mix(in srgb, var(--red) 12%, var(--card)); }
 .choice[aria-pressed="true"] .ico { color: var(--red); animation: boing 0.5s var(--ease); }
 @keyframes boing { 40% { transform: scale(1.18) rotate(-8deg); } }
 .choice .ico { width: 30px; height: 30px; }
@@ -307,7 +307,7 @@
   transition: border-color 0.2s, background 0.2s;
 }
 .photo-slot:hover { border-color: var(--red); }
-.photo-slot.filled { border-style: solid; border-color: var(--ok); background: linear-gradient(135deg, #fde8e6, #fff3dc); color: var(--ink); }
+.photo-slot.filled { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ink); }
 .photo-slot .tick { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: #fff; display: grid; place-items: center; animation: pop 0.4s var(--ease); }
 
 .viewfinder { flex: 1; background: #120b0c; position: relative; display: grid; place-items: center; overflow: hidden; }
