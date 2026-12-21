@@ -101,7 +101,7 @@ export default function (ctx) {
     kids.push(h("button.btn.btn-ghost", { onclick: cancel, text: "Cancel delivery" }));
     kids[2]?.classList.add("more"); kids[3]?.classList.add("more"); kids.at(-1).classList.add("more");
     card.classList.toggle("peek", peek);
-    card.replaceChildren(handle, h("div.content.stack.gap-4", { style: { padding: "20px 24px 8px" } }, ...kids.slice(0, -1)), h("div.footer-bar", { style: { padding: "0 24px calc(14px + var(--safe-bottom))" } }, kids.at(-1)));
+    card.replaceChildren(handle, h("div.content.stack.gap-4", { style: { padding: "8px 24px calc(20px + var(--safe-bottom))" } }, ...kids));
   };
 
   function codeBox() {
