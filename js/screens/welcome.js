@@ -26,11 +26,11 @@ export default function () {
   };
   const finish = () => { store.update("session.onboarded", true); go("/signup"); };
   const advance = () => (i < SLIDES.length - 1 ? (i++, paint()) : finish());
-  const root = h("div.hero", { style: { backgroundImage: "url(assets/img/splash_image_sonic.jpg)" } },
+  const root = h("div.hero", { style: { backgroundImage: "url(assets/img/sign_in_screen.webp)", backgroundPosition: "32% 0%" } },
     h("div.row.between", { style: { position: "absolute", top: "calc(var(--safe-top) + 16px)", left: "24px", right: "24px", zIndex: 2 } },
       h("div.row.gap-2", { style: { alignItems: "center" }, "aria-label": "Sonic Mover" }, h("img", { src: "assets/img/logo-white.png", alt: "Sonic", style: { height: "34px", width: "auto" } }), h("span", { "aria-hidden": "true", style: { fontFamily: "var(--font-display, inherit)", fontStyle: "italic", fontWeight: 800, fontStretch: "125%", fontSize: "20px", letterSpacing: "0.02em", color: "#fff", textTransform: "uppercase", opacity: 0.95, borderLeft: "2px solid rgba(255,255,255,.55)", paddingLeft: "8px", lineHeight: 1 }, text: "Mover" })),
       h("button.btn.btn-sm.btn-ghost", { style: { color: "#fff" }, onclick: finish, text: "Skip" })),
-    h("div.stack.gap-4", {}, art, title, text, dots,
+    h("div.stack.gap-4", {}, title, text, dots,
       h("div.stack.gap-2.mt-4", {}, next,
         h("button.btn", { type: "button", style: { color: "#fff", background: "rgba(255,255,255,.14)", border: "2px solid rgba(255,255,255,.9)", fontWeight: 700 }, onclick: () => { store.update("session.onboarded", true); go("/login"); } }, "I already have an account"))));
   paint();
