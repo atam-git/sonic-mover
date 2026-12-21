@@ -20,8 +20,9 @@
   --safe-bottom: 12px;
 }
 @media (max-width: 480px) {
-  .stage { padding: 0; }
-  .phone { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; --safe-top: 0px; --safe-bottom: 0px; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .stage { padding: 0; min-height: 0; height: 100dvh; align-items: stretch; gap: 0; }
+  .phone { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
   .demo-panel { display: none; }
 }
 .statusbar {
