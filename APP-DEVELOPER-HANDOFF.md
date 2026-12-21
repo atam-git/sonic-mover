@@ -379,7 +379,7 @@ Build against what exists today. Where something is missing, the prototype notes
 - Suspended movers can sign in and use only an allow list (account status, notifications, rating, rides, earnings, wallet reads). Everything else returns 403 `ACCOUNT_SUSPENDED` with the reason and date. Withdraw is blocked.
 - Edit profile accepts first name, last name (max 50), birth date and photo. Email cannot change (400 `EMAIL_CHANGE_NOT_ALLOWED`). Changing the name of a verified mover sends only personal info back to review. The photo is locked once the identity check passed.
 - Vehicle: one per mover. `VEHICLE_ALREADY_ADDED` (400) unless the old one was rejected. Public transport still demands NIN and BVN.
-- Calls: `POST /driver/initiate-call` works only with a customer on a shared order and fails if the customer has no push token. `GET /driver/call-token` does not work with a driver token; take the Agora token from the call push.
+- Calls: `POST /driver/initiate-call` works only with a customer on a shared order and fails if the customer has no push token. `GET /driver/call-token` works with a driver token (earlier versions of this note said otherwise; that was wrong).
 - `GET /driver/dispatched-order` is a test helper (one vendor order, few fields). Do not build the request list on it. Requests come from the `NEW_ORDER` push and Firestore.
 - Delivery code is 4 digits.
 
@@ -416,3 +416,13 @@ Build against what exists today. Where something is missing, the prototype notes
 - `BACKEND-REQUESTS.md`: every backend change the redesign wants, ranked, with what is safe to ship now without breaking installed apps. Read its "Rollout safety" section before assuming a field or endpoint exists.
 - `PLAN.md`: the full audit, rationale and detailed backend findings (§24 to §26).
 - Handover code note: until the backend moves `verification_code` out of the shared Firestore order document, the driver app can still read it. Do not display it anywhere; the mover types what the customer says.
+
+## 15. Backend additions already live (branch `updates`, commit `77dd826`)
+
+These now exist, so you can build against them instead of working around their absence. Full list and shapes: backend `docs/DRIVER_APP_ADDITIONS.md`.
+
+- `GET /driver/cancel-reasons`, `GET /driver/vehicle-config`, `GET /driver/earning/series`, `GET /driver/rides/cancelled`, `GET /driver/wallet/withdraw-config`, `GET /driver/wallet/withdrawals`, `POST /driver/bank-detail/resolve`.
+- `account-status` now has `steps`, `progress` and `review_eta_hours`. Notifications now have `title`, `category`, `body` and `unread_count`, with optional paging and single mark-read.
+- `verify-otp` returns a `session` (access and refresh tokens). `select-method-register` and `resend-otp` return `otp: { length: 6, expires_in_seconds: 300 }`.
+- Public transport no longer needs a NIN, NIN name and BVN on `add-vehicle`.
+- **Still open (workarounds in section 11):** the Firestore handover-code leak, the one-call delivery complete, the request list, banks list (needs one code system), and the rest of BACKEND-REQUESTS.md.

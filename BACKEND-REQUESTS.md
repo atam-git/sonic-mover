@@ -1,5 +1,13 @@
 # Backend changes requested for the Sonic Mover redesign
 
+## Status (2026-12-21)
+
+**Built, tested and pushed** (`sonic-back-end`, branch `updates`, commit `77dd826`, all additive): B1, B4, B5, B7, A16, A18, C4, A6, A1/A7, A19 (title, category, unread count, optional paging, single read), A4, A5 (code length and lifetime) and A10. See `docs/DRIVER_APP_ADDITIONS.md` in that repo.
+
+**Withdrawn after checking the code:** A21 (`GET /driver/call-token` already works for drivers) and B3 (`POST /driver/wallet/withdraw` already pays only the saved verified bank and needs only an `amount`).
+
+**Not built yet** (the rest of this file): see the tables below. B2 (banks list) is held back until one bank code system is chosen (the app's codes differ from Flutterwave's).
+
 Audience: the backend developer. Each item says what to change, why the UI needs it, and what the app does until it ships. Source detail is in `PLAN.md` (section numbers in brackets). Priorities: **P0** the design is incomplete or unsafe without it, **P1** clearly better, **P2** nice to have.
 
 Already done by the backend and no longer asked: pushes for approval, rejection, suspension, reinstatement and section verified (old A14). The route `GET /order/driver/get-route/:order_id` exists (old A15).
@@ -31,7 +39,6 @@ Already done by the backend and no longer asked: pushes for approval, rejection,
 | A5 | OTP metadata: `expires_in`, `resend_after`, `attempts_left` | Countdown and attempts are guessed. |
 | A17 | Accept local phone format (`0803...`) or document the `+234` prefix rule | The form takes `0803...`. The backend wants 13 to 15 characters with country code. |
 | A18 | An endpoint that lists the mover's cancelled trips | `rides` returns delivered trips only. A cancelled trip is reachable only from a notification. |
-| A21 | `GET /driver/call-token` must accept a driver token | It reads a customer field, so it fails for drivers. |
 | B4 / B5 | `GET /driver/wallet/withdraw-config` (min, max, fee, arrival time) and `GET /driver/wallet/withdrawals` with status | The UI cannot validate or show a tracker. Invented values (fee, minimum) were removed from the prototype. |
 | B7 | Move `earning-history` filter to a query string | The controller reads a GET body. Proxies drop it. |
 | C2 / C5 / C6 / C7 | Richer order data: pickup address and coordinates, vendor coordinates, `items[]`, `vendor_confirmed_pickup_at`, `fare_breakdown`, counter-offer `min_offer`, `max_offer`, `suggested_offer` (validated server side), `expires_at`, and `GET /driver/orders/:id` | Request cards, the counter-offer stepper, the vendor wait state and the expiry countdown all need them. |
@@ -62,7 +69,7 @@ Checked against `sonic-back-end`, `front-end-driver`, `sonic-user-app` and `soni
 
 A change is safe when it is a new endpoint, a new optional field in a response, or a rule that is looser than before. Old apps ignore extra fields and never call new endpoints.
 
-- **New endpoints** (nothing calls them yet): B1, B2, B4, B5, A16, A18, A21 (driver `call-token`), A22, C1 (one-call complete; the old two-call flow keeps working), C6, C8, C4, C10, D1, D3, D4, D5, A3, A6, A8.
+- **New endpoints** (nothing calls them yet): B1, B2, B4, B5, A16, A18, A22, C1 (one-call complete; the old two-call flow keeps working), C6, C8, C4, C10, D1, D3, D4, D5, A3, A6, A8.
 - **New optional response fields:** A2 (`reason_code`, `fields[]`), A1 and A7 (`eta_hours`, `locked_reason`, `can_edit`, `edit_warning` in `account-status`), A4 (`accessToken`, `refreshToken` in `verify-otp`), A5 (`expires_in`, `resend_after`, `attempts_left`), A19 (a `title` field and an unread count on notifications), C2 and C7 (pickup coordinates, `items[]`, `fare_breakdown`, `expires_at`, `vendor_confirmed_pickup_at`), C5 (only the `min_offer`, `max_offer`, `suggested_offer` fields).
 - **Looser rules:** A10 (stop requiring NIN, NIN name and BVN for `PUBLIC_TRANSPORT`; the old app still sends them and they are still accepted), A17 (accept `0803...` and add the `+234` prefix on the server), B7 (also read the `earning-history` filter from the query string; keep reading the body as a fallback).
 - **C3 part (a) only:** remove `verification_code` from the pickup response. The driver app reads it as `data["verification_code"] ?? ""` (`order_model.dart:146`) and the delivery screen only uses what the mover types.

@@ -785,17 +785,33 @@ Open asks / gaps (backend does not supply these today):
 - **Suspended account:** can still sign in. Routes on the allow list work (account-status, approval-seen, notifications, fcm, disconnect, review, rating, rides, earning, earning-history, wallet, wallet summary, wallet history). Every other route returns 403 `ACCOUNT_SUSPENDED` with `error_details.reason` and `suspended_at`. Withdraw is **not** on the list, so a suspended mover cannot withdraw (the prototype's "read only money" is right).
 - **Account status** (`GET /driver/account-status`): `standing` is `suspended`, `action_required`, `setup_incomplete`, `pending_review` or `active`; `can_go_online` is true only for `active`; `notice {title, message, action}`; `approval {show_modal, title, message}`; `support {email, phone}`. Matches the prototype. There is no review estimate field (ask A7 stands).
 - **Vehicle:** one vehicle per mover. A second `add-vehicle` returns 400 `VEHICLE_ALREADY_ADDED`, unless the existing one was rejected (then the new one replaces it and `is_verified` resets). Public transport still **requires** NIN, NIN name and BVN (ask A10 stands, unchanged).
-- **Calls:** `POST /driver/initiate-call { user_id, channel_name, order_id }` only works for a customer who shares an order with the driver (404 otherwise). It sends an FCM `incoming_call` to the customer with an Agora token. It fails with 400 "FCM token not found" if the customer has no push token. `POST /driver/decline-call` sends `decline_call`. `GET /driver/call-token` reads `req.userId` (a customer field), so it will not work for a driver token: the app should take the token from the call push instead.
+- **Calls:** `POST /driver/initiate-call { user_id, channel_name, order_id }` only works for a customer who shares an order with the driver (404 otherwise). It sends an FCM `incoming_call` to the customer with an Agora token. It fails with 400 "FCM token not found" if the customer has no push token. `POST /driver/decline-call` sends `decline_call`. `GET /driver/call-token` works with a driver token (it uses `driver.controller`'s `generateToken`). **Correction:** an earlier note here said it did not; that was wrong.
 - **`GET /driver/dispatched-order` is a test helper.** It returns one READY, SEARCHING **vendor** order with only `order_id, order_status, dispatch_status, total, delivery_address, vendor_name` (no pickup address, no coordinates). It cannot feed the request cards. Real requests come from the FCM `NEW_ORDER` push plus Firestore. The earlier note in §15 that Home could list requests from this endpoint is **wrong**; ignore it.
 - **Delivery code:** 4 digits (`Math.floor(1000 + Math.random() * 9000)`).
 
 **New backend asks from this pass:**
 - **A19** Notifications need a `title` (or a stable `type` to title list in the API docs), an unread count, pagination, and per-item read. Today the app invents titles.
 - **A20** Public-transport vehicle: stop requiring NIN, NIN name and BVN (same as A10, repeated because it is still open).
-- **A21** `GET /driver/call-token` should accept a driver token (it checks `userId`).
+- ~~A21~~ **Withdrawn.** `GET /driver/call-token` already works for drivers.
 - **A22** A request-list endpoint for drivers (a real `dispatched-order` that returns all open requests near the mover with pickup, drop-off and coordinates). Today a request that arrives while the app is closed exists only in the push.
 - **A23** Delete account should check the wallet balance, or the app must warn (the prototype warns).
 
 ## 26. Where the backend asks live now
 
 All backend asks are consolidated, ranked P0 to P2, with a rollout-safety section (safe now, safe with old default, not safe alone) in `BACKEND-REQUESTS.md`. Correction to §6 C3: the handover code is also written to the shared Firestore `orderRequest` document, which the customer app and vendor dashboard read, so it cannot be removed from there without updating those apps. Only the pickup API response can drop it today.
+
+
+## 27. Backend changes made (2026-12-21, branch `updates` of `sonic-back-end`, commit `77dd826`)
+
+Additive only, tested (43 suites, 964 tests, all passing) and pushed. Details and examples: `docs/DRIVER_APP_ADDITIONS.md` in the backend repo.
+
+**Done:** B1 `POST /driver/bank-detail/resolve`; B4 `GET /driver/wallet/withdraw-config`; B5 `GET /driver/wallet/withdrawals`; B7 (query-string filters on earning-history and wallet history, plus a `type` filter); A16 `GET /driver/earning/series`; A18 `GET /driver/rides/cancelled`; C4 `GET /driver/cancel-reasons`; A6 `GET /driver/vehicle-config`; A1/A7 `steps`, `progress` and `review_eta_hours` in `account-status`; A19 (partly) notification `title`, `category`, `body`, `unread_count`, optional paging and single read; A4 `session` in the `verify-otp` response; A5 (partly) `otp: { length, expires_in_seconds }`; A10 public transport no longer needs NIN, NIN name and BVN on add-vehicle.
+
+**Corrections found while building:**
+- **B3 was already done.** `POST /driver/wallet/withdraw` pays only the verified saved bank and needs only an `amount` (a different account number is refused with `BANK_ACCOUNT_MISMATCH`).
+- **A21 was wrong.** `GET /driver/call-token` works for drivers.
+- **B2 (banks list) was not built.** The app's bank codes are not Flutterwave codes (OPay is `120009` in the app and `100004` at Flutterwave, and the same number can mean a different bank), so a list from Flutterwave would hand the app codes that the existing mapping may misread. It needs a decision on one code system first.
+- **Truck:** the backend requires brand, model, year and colour. It accepts a plate but ignores seats. The prototype showed plate and seats as required for a truck.
+- **Stale text in the backend:** `verify-otp` and `select-method-register` still say "5-digit". The code is 6 digits. Copy only.
+
+**Not built, and why:** A2 (needs a schema change and an admin screen to pick the reason code); A13/A12/A3/A11 (Dojah integration changes, outcome-changing); C1 (touches the order state machine and money); C2/C5/C6/C7 and A22 (need the dispatch and Firestore order shapes decided first); D1, D3, D4, D5, C8, C9, C10, A8, A17, A23 (separate pieces of work). C3 and the others in the "not safe alone" list stay open on purpose.
