@@ -15,7 +15,7 @@ What the backend does now:
 - `GET /driver/bank-detail` still returns what the client saved in `bank_code`. Do not rely on it being a Flutterwave code for accounts saved by the old app.
 
 What the app should do:
-1. Replace `lib/utils/constant/bank_constants.dart` with the list from `GET /lookup/get-banks` (cache it for the session). Each item has `name` and `code`.
+1. Replace `lib/utils/constant/bank_constants.dart` with the list from `GET /lookup/get-banks`. The backend now keeps that list for 24 hours (and serves the last good copy if Flutterwave is down), so calling it on each screen open is fine. Cache it in the app for the session as well. Each item has `name` and `code`.
 2. Send `bank_name` (the name from that list), `bank_code` (its code) and `code_system: "flutterwave"` when saving or resolving.
 3. Use `POST /driver/bank-detail/resolve` to show the account holder name before the mover confirms. The bank is verified at once on save, so no "pending" state is needed.
 4. Remove the hard-coded list once the Flutterwave list is in. Movers who saved a bank with the old app keep working: the backend still translates their old code when paying out.
