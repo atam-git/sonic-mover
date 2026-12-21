@@ -6,12 +6,12 @@ import { icon } from "./icons.js";
 
 const TRIGGER = 70, MAX = 120;
 
-export function enablePullRefresh(app, phone) {
+export function enablePullRefresh(app, phone, onHomeRefresh) {
   const chip = h("div.ptr", { "aria-hidden": "true" }, h("span.ptr-ico", { html: icon("refresh") }));
   phone.append(chip);
-  let list = null, y0 = 0, dy = 0, busy = false;
+  let list = null, y0 = 0, x0 = 0, dy = 0, busy = false;
 
-  const NOT_HERE = "input, textarea, select, .slider, .sheet, .modal, .dialog, .req-track, .photo-slot";
+  const NOT_HERE = "input, textarea, select, .slider, .sheet, .modal, .dialog, .photo-slot";
   const scroller = (el) => {
     if (el.closest(NOT_HERE)) return null;
     // Trip screen: the map and the sheet own the gestures
@@ -31,11 +31,16 @@ export function enablePullRefresh(app, phone) {
   app.addEventListener("touchstart", (e) => {
     if (busy || e.touches.length !== 1) return;
     list = scroller(e.target);
-    if (list && list.scrollTop <= 0) { y0 = e.touches[0].clientY; dy = 0; } else list = null;
+    if (list && list.scrollTop <= 0) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; } else list = null;
+    // Home has its chip below the status pill. Other screens have it at the top.
+    chip.style.top = app.querySelector(".home-bottom") ? "calc(var(--safe-top) + 78px)" : "";
   }, { passive: true });
   app.addEventListener("touchmove", (e) => {
     if (!list) return;
+    const dx = e.touches[0].clientX - x0;
     dy = e.touches[0].clientY - y0;
+    // A sideways swipe (for example on the request cards) is not a pull
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { list = null; show(0); return; }
     if (dy <= 0 || list.scrollTop > 0) { dy = 0; show(0); return; }
     if (e.cancelable) e.preventDefault();
     show(dy);
@@ -51,6 +56,7 @@ export function enablePullRefresh(app, phone) {
     chip.classList.add("spin");
     await new Promise((r) => setTimeout(r, 900));
     await refresh();
+    if (app.querySelector(".home-bottom")) onHomeRefresh?.();
     busy = false;
     reset();
     toast("Up to date", { type: "success", ms: 1400 });

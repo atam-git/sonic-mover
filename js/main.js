@@ -194,7 +194,8 @@ function paintDemo() {
 paintDemo();
 
 start(document.getElementById("app"));
-enablePullRefresh(document.getElementById("app"), document.getElementById("phone"));
+// On Home, pulling to refresh also checks for new requests (backend: GET the nearby orders again).
+enablePullRefresh(document.getElementById("app"), document.getElementById("phone"), () => { const x = store.get(); if (x.online && !x.orders.active && !x.orders.incoming.length) pushNewRequest(); });
 
 // Ripple on every button press (from the reference)
 document.addEventListener("pointerdown", (e) => {
