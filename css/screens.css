@@ -65,7 +65,7 @@
 @keyframes enter-back { from { transform: translateX(-32px); opacity: 0; } }
 @keyframes leave { to { transform: translateX(-32px); opacity: 0; } }
 @keyframes leave-back { to { transform: translateX(32px); opacity: 0; } }
-.screen.has-tabs .content { padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 20px); }
+.screen.has-tabs .content { padding-bottom: calc(var(--tabbar-h) + min(var(--safe-bottom), 10px) + 20px); }
 
 /* ---------- Hero + white sheet (the reference's red ground with a white card) ---------- */
 .hero-top {
@@ -171,8 +171,8 @@
 .tabbar {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: calc(var(--tabbar-h) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
+  height: calc(var(--tabbar-h) + min(var(--safe-bottom), 10px));
+  padding-bottom: min(var(--safe-bottom), 10px);
   background: var(--card);
   box-shadow: 0 -1px 0 var(--line), 0 -12px 30px -18px rgba(60, 0, 4, 0.3);
   display: grid;
@@ -411,7 +411,7 @@
 .map-wrap { position: absolute; inset: 0; }
 .map-wrap svg { width: 100%; height: 100%; display: block; }
 .home-top { position: absolute; top: calc(var(--safe-top) + 8px); left: var(--s-4); right: var(--s-4); display: flex; gap: var(--s-2); align-items: center; z-index: 5; }
-.home-bottom { position: absolute; left: 0; right: 0; bottom: calc(var(--tabbar-h) + var(--safe-bottom)); padding: var(--s-4); z-index: 5; display: flex; flex-direction: column; gap: var(--s-3); }
+.home-bottom { position: absolute; left: 0; right: 0; bottom: calc(var(--tabbar-h) + min(var(--safe-bottom), 10px)); padding: var(--s-4); z-index: 5; display: flex; flex-direction: column; gap: var(--s-3); }
 .online-pill { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: var(--r-full); padding: 6px 8px 6px 16px; box-shadow: var(--shadow-2); font-weight: 700; color: var(--ink); }
 .dot-live { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
 .dot-live.on { background: var(--ok); box-shadow: 0 0 0 4px rgba(18,183,106,.22); }

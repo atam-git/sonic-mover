@@ -9,8 +9,8 @@ export const resolved = () => (getPreference() === "system" ? (mq.matches ? "dar
 export function apply() {
   const t = resolved();
   document.documentElement.dataset.theme = t;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === "dark" ? "#130c0d" : "#F5F6FA";
+  const color = t === "dark" ? "#130c0d" : "#F5F6FA";
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = color; m.removeAttribute("media"); });
   listeners.forEach((fn) => fn(getPreference()));
 }
 
