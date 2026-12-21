@@ -29,5 +29,5 @@ export default function () {
   const STAGE = { to_pickup: "Head to pickup", at_pickup: "At pickup", in_transit: "On the way to drop-off", at_dropoff: "Hand over the package" };
   const activeCard = a ? h("div.stack.gap-2", {}, h("div.section-title", { style: { margin: 0 }, text: "In progress" }), h("button.card.row.gap-3", { style: { textAlign: "left", width: "100%", border: "2px solid var(--red)" }, onclick: () => go("/trip/" + a.id) },
     h("span.dot-live.on"), h("div.grow", {}, h("b", { text: a.title }), h("div.small.muted", { text: `${STAGE[a.stage] || "Active"} · ${a.pickup?.label || ""} to ${a.dropoff?.label || ""}` })), h("b", { style: { color: "var(--ink)" }, text: naira(a.fee) }), html(icon("chevron", "ico-sm")))) : null;
-  return tabScreen({ mood: "deep", kick: a ? "1 in progress" : `${total} delivered`, small: "all your", big: "trips", body: h("div.stack.gap-4", {}, activeCard, chips, holder) });
+  return tabScreen({ kick: a ? "1 in progress" : `${total} delivered`, small: "all your", big: "trips", body: h("div.stack.gap-4", {}, activeCard, chips, holder) });
 }
