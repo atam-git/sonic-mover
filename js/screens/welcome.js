@@ -32,7 +32,7 @@ export default function () {
       h("button.btn.btn-sm.btn-ghost", { style: { color: "#fff" }, onclick: finish, text: "Skip" })),
     h("div.stack.gap-4", {}, art, title, text, dots,
       h("div.stack.gap-2.mt-4", {}, next,
-        h("button.btn.btn-ghost", { style: { color: "#fff" }, onclick: () => { store.update("session.onboarded", true); go("/login"); }, text: "I already have an account" }))));
+        h("button.btn", { type: "button", style: { color: "#fff", background: "rgba(255,255,255,.14)", border: "2px solid rgba(255,255,255,.9)", fontWeight: 700 }, onclick: () => { store.update("session.onboarded", true); go("/login"); } }, "I already have an account"))));
   paint();
   return root;
 }
