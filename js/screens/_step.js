@@ -15,5 +15,5 @@ export function stepLayout(id, { body, footer, dirty = () => false, title, subti
   };
   const v = store.stepsView();
   const bar = h("div.stepper-top", {}, ...v.map((x) => h("i", { class: x.id === id ? "now" : x.state === "verified" ? "done" : "" })));
-  return heroScreen({ mood: m.mood, kick: `Step ${m.n} of 4`, small: m.small, big: m.big, sub: subtitle || m.why, onBack: exit, topExtra: null, body, footer, bareTop: bar });
+  return heroScreen({ collapse: false, mood: m.mood, kick: `Step ${m.n} of 4`, small: m.small, big: m.big, sub: subtitle || m.why, onBack: exit, topExtra: null, body, footer, bareTop: bar });
 }
