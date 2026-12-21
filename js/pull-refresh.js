@@ -11,12 +11,15 @@ export function enablePullRefresh(app, phone) {
   phone.append(chip);
   let list = null, y0 = 0, dy = 0, busy = false;
 
+  const NOT_HERE = "input, textarea, select, .slider, .sheet, .modal, .dialog, .req-track, .photo-slot";
   const scroller = (el) => {
+    if (el.closest(NOT_HERE)) return null;
+    // Trip screen: the map and the sheet own the gestures
+    if (app.querySelector(".map-wrap") && app.querySelector(".sheet-card")) return null;
+    // Home: no list, the whole screen is a map. Pulling from anywhere on it counts.
+    if (app.querySelector(".home-bottom")) return { scrollTop: 0 };
     const c = el.closest(".content, .scroll");
-    if (!c || !app.contains(c)) return null;
-    if (app.querySelector(".map-wrap")) return null; // trip screen: the map and sheet own the gestures
-    if (el.closest("input, textarea, select, .slider, .sheet, .modal, .dialog")) return null;
-    return c;
+    return c && app.contains(c) ? c : null;
   };
   const show = (d, spin) => {
     chip.style.transform = `translate(-50%, ${Math.min(d, MAX) * 0.55}px) rotate(${d * 3}deg)`;
