@@ -85,7 +85,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink-2);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
   border-radius: 10px;
 }

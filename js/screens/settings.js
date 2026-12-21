@@ -1,6 +1,7 @@
 import { h, html, pageHeader, pickerSheet, toast } from "../ui.js";
 import { icon } from "../icons.js";
 import * as store from "../store.js";
+import { getPreference, setPreference, onChange } from "../theme.js";
 
 export default function (ctx) {
   const root = h("div.stack", { style: { flex: 1, minHeight: 0 } });
@@ -10,6 +11,8 @@ export default function (ctx) {
     const permRow = (k, title) => h("div.list-row.no-lead", {}, h("div.grow", {}, h("div.title", { text: title })), h("span.chip." + (perms[k] === "granted" ? "chip-success" : ""), { text: perms[k] === "granted" ? "Allowed" : "Not allowed" }), perms[k] !== "granted" ? h("button.btn.btn-sm.btn-secondary", { text: "Allow", onclick: () => store.update("permissions." + k, "granted") }) : null);
     const apps = [{ value: "maps", label: "Google Maps" }, { value: "waze", label: "Waze" }];
     root.replaceChildren(pageHeader({ title: "Settings" }), h("div.content.stack.gap-4", {},
+      h("div.section-title", { style: { margin: 0 }, text: "Appearance" }), h("div.list", {}, h("div.list-row.no-lead", { style: { flexDirection: "column", alignItems: "stretch", gap: "10px" } }, h("div.grow", {}, h("div.title", { text: "Theme" }), h("div.sub", { text: "System follows your phone setting." })),
+        h("div.segmented", { role: "tablist", "aria-label": "Theme" }, ...[["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => h("button", { role: "tab", "aria-selected": String(getPreference() === v), onclick: () => { setPreference(v); toast(v === "system" ? "Following your phone" : v === "dark" ? "Dark mode on" : "Light mode on", { type: "success", ms: 1500 }); } }, l))))),
       h("div.section-title", { style: { margin: 0 }, text: "Alerts" }), h("div.list", {}, sw("sound", "Request sound", "Play a sound for new requests"), sw("push", "Push notifications", "Trips, money and account updates")),
       h("div.section-title", { style: { margin: 0 }, text: "Navigation" }), h("div.list", {}, h("button.list-row.no-lead", { onclick: async () => { const v = await pickerSheet({ title: "Open directions in", options: apps, value: s.navApp }); if (v) store.update("settings.navApp", v); } }, h("div.grow", {}, h("div.title", { text: "Maps app" }), h("div.sub", { text: apps.find((a) => a.value === s.navApp).label })), html(icon("chevron", "ico-sm")))),
       h("div.section-title", { style: { margin: 0 }, text: "Permissions" }), h("div.list", {}, permRow("location", "Location"), permRow("notifications", "Notifications")),
@@ -17,5 +20,6 @@ export default function (ctx) {
   };
   paint();
   ctx.onCleanup(store.subscribe(paint));
+  ctx.onCleanup(onChange(paint));
   return root;
 }

@@ -1,5 +1,6 @@
 import { route, setGuard, start, go, currentPath } from "./router.js";
 import * as store from "./store.js";
+import "./theme.js";
 import { icon } from "./icons.js";
 import { h, html, toast } from "./ui.js";
 import { demoNet } from "./api.js";

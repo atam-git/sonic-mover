@@ -1,6 +1,6 @@
 // Stylised SVG map. Coordinates are percentages (0-100) of a 100x100 viewBox stretched to the container.
 export function mapSvg({ pins = [], route = null, me = null } = {}) {
-  const pin = (p) => `<g transform="translate(${p.x} ${p.y})"><circle r="2.6" fill="${p.color || "#0f1222"}" stroke="#fff" stroke-width="0.8"/>${p.label ? `<text y="-4" text-anchor="middle" font-size="2.6" font-weight="700" fill="#0f1222" paint-order="stroke" stroke="#fff" stroke-width="0.8">${p.label}</text>` : ""}</g>`;
+  const pin = (p) => `<g transform="translate(${p.x} ${p.y})"><circle r="2.6" fill="${p.color || "#0f1222"}" stroke="#fff" stroke-width="0.8"/>${p.label ? `<text y="-4" text-anchor="middle" font-size="2.6" font-weight="700" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="0.8">${p.label}</text>` : ""}</g>`;
   const path = route ? `<path d="${route}" fill="none" stroke="#0f1222" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 2.6"/><path d="${route}" fill="none" stroke="#ED1B24" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>` : "";
   const meDot = me ? `<g transform="translate(${me.x} ${me.y})"><circle r="5" fill="#2f6fed" opacity=".15"/><circle r="2" fill="#2f6fed" stroke="#fff" stroke-width="0.8"/></g>` : "";
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
