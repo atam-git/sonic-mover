@@ -88,30 +88,19 @@ const TABS = [
 const tabbar = document.getElementById("tabbar");
 function paintTabs(path, visible) {
   tabbar.classList.toggle("hidden-tabs", !visible);
-  paintTripbar(path, visible);
   const s = store.get();
   const needs = store.stepsView(s).some((x) => x.state === "needs_fixing");
   const unreadChat = Object.values(s.chatUnread || {}).reduce((a, b) => a + b, 0);
   const waiting = s.online && !s.orders.active ? s.orders.incoming.length : 0;
   const homeBadge = waiting + unreadChat;
+  // While a trip is active a "Trip" tab appears next to Home. It opens the live trip screen (map, progress, handover).
+  const act = s.orders.active;
+  const tabs = act ? [TABS[0], { path: "/trip/" + act.id, label: "Trip", icon: "nav", live: true }, ...TABS.slice(1)] : TABS;
   tabbar.replaceChildren(
-    ...TABS.map((t) =>
-      h("a", { href: "#" + t.path, "aria-current": path === t.path ? "page" : null }, html(icon(t.icon)), t.label, t.path === "/account" && needs ? h("span.badge", { text: "!", "aria-label": "needs attention" }) : null, t.path === "/home" && homeBadge ? h("span.badge", { text: String(homeBadge), "aria-label": `${homeBadge} new` }) : null)
+    ...tabs.map((t) =>
+      h("a", { href: "#" + t.path, "aria-current": path === t.path ? "page" : null }, html(icon(t.icon)), t.label, t.live ? h("span.badge.live", { "aria-label": "trip in progress" }) : null, t.path === "/account" && needs ? h("span.badge", { text: "!", "aria-label": "needs attention" }) : null, t.path === "/home" && homeBadge ? h("span.badge", { text: String(homeBadge), "aria-label": `${homeBadge} new` }) : null)
     )
   );
-}
-// Sticky "trip in progress" bar above the tab bar. Shown on Money and Account. Home and Activity show the trip as a card instead.
-const STAGE_TITLE = { to_pickup: "Head to pickup", at_pickup: "At pickup", in_transit: "On the way to drop-off", at_dropoff: "Hand over the package" };
-const tripbar = h("button.tripbar.hidden", { type: "button", "aria-label": "Open the trip in progress" });
-document.getElementById("phone").append(tripbar);
-function paintTripbar(path, tabsVisible) {
-  const a = store.get().orders.active;
-  const show = !!a && tabsVisible && path !== "/home" && path !== "/activity";
-  tripbar.classList.toggle("hidden", !show);
-  document.getElementById("phone").classList.toggle("has-tripbar", show);
-  if (!show) return;
-  tripbar.onclick = () => go("/trip/" + a.id);
-  tripbar.replaceChildren(h("span.dot-live.on"), h("span.grow", {}, h("b", { text: "Trip in progress" }), h("span.tb-sub", { text: `${STAGE_TITLE[a.stage] || "Active"} · ${a.title}` })), html(icon("chevron", "ico-sm")));
 }
 document.getElementById("app").addEventListener("route", (e) => {
   paintTabs(e.detail.path, e.detail.tabs);

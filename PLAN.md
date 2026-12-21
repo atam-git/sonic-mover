@@ -735,3 +735,10 @@ The prototype replaces the Dojah widget with its own screens. These are the call
 - Demo: "Requests arrive by themselves, 8 s after going online" (on by default) plays the backend. The request shows as a toast from any tab.
 - Profile picture: the Dojah selfie (webhook writes `picture`). The prototype shows initials until the face check is submitted, then a generated portrait (`assets/img/avatar.svg`).
 - Settings has "Clear saved data and restart". It erases the prototype's localStorage and returns to the first launch. The theme choice is kept.
+
+## 21. Active trip screen
+- The trip screen (`/trip/:id`) is the dedicated page for an active delivery: map, progress, customer, chat, call, handover code.
+- Bottom sheet has two heights. Drag the handle down (or tap it) to see more map, up for the details. The primary action (slide to confirm, or the delivery code) stays visible in both.
+- Map: live position moves along the leg (simulates the location the app reports every few seconds), ETA chip with minutes and km left, "Navigate" opens Google Maps or Waze (the driver's choice in Settings) with the target as destination.
+- A "Trip" tab with a green dot appears in the tab bar only while a trip is active. It opens the trip screen. The sticky bar was tried and removed.
+- Backend ask A15: an endpoint (or the existing active-order response) that returns the route polyline and ETA from the driver's current position, so the map shows a real route and the ETA is not estimated on the device.

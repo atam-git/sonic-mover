@@ -22,9 +22,53 @@ export default function (ctx) {
   const card = h("div.sheet-card", { style: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "72%", boxShadow: "0 -20px 50px -20px rgba(60,0,4,.45)" } });
   root.append(mapEl, top, card);
   const act = () => store.get().orders.active;
+  // Bottom sheet with two heights. Drag the handle down to see more map, up for the details. A tap toggles too.
+  let peek = false;
+  const etaChip = h("div.eta-chip");
+  const setPeek = (v) => { peek = v; card.classList.toggle("peek", peek); handle.setAttribute("aria-label", peek ? "Show trip details" : "Show more map"); handle.setAttribute("aria-expanded", String(!peek)); };
+  const handle = h("button.grabber", { type: "button", "aria-label": "Show more map" }, h("i"));
+  let y0 = null, moved = 0;
+  handle.addEventListener("pointerdown", (e) => { y0 = e.clientY; moved = 0; handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener("pointermove", (e) => { if (y0 !== null) moved = e.clientY - y0; });
+  handle.addEventListener("pointerup", () => { if (y0 === null) return; if (moved > 30) setPeek(true); else if (moved < -30) setPeek(false); else setPeek(!peek); y0 = null; });
+  handle.addEventListener("pointercancel", () => { y0 = null; });
+  // Map buttons ride on top of the sheet
+  const openMaps = () => {
+    const o = act();
+    if (!o) return;
+    const goal = (o.stage === "to_pickup" || o.stage === "at_pickup") ? o.pickup : o.dropoff;
+    const q = encodeURIComponent(`${goal.label}, ${goal.address || "Lagos"}`);
+    const app = store.get().settings.navApp;
+    window.open(app === "waze" ? `https://waze.com/ul?q=${q}&navigate=yes` : `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving`, "_blank", "noopener");
+  };
+  const ctrls = h("div.map-ctrls", {}, etaChip,
+    h("div.row.gap-2", {}, h("button.icon-btn.raised", { "aria-label": "Centre on me", html: icon("pin"), onclick: () => { paintMap(); toast("Centred on your location", { type: "info", ms: 1200 }); } }),
+      h("button.btn.btn-primary.btn-sm", { type: "button", onclick: openMaps }, html(icon("nav", "ico-sm")), "Navigate")));
+  new ResizeObserver(() => { ctrls.style.bottom = card.offsetHeight + 12 + "px"; }).observe(card);
+  root.append(ctrls);
   if (!act()) { setTimeout(() => go("/home", { replace: true }), 0); return h("div"); }
   let vendorOk = false, timers = [], lastUnread = 0;
   ctx.onCleanup(() => timers.forEach(clearTimeout));
+
+  // Live position. Moves along the leg while the driver heads to pickup or drop-off. Backend: location goes to Firestore every few seconds.
+  const START = { x: 45, y: 52 };
+  let t = 0, lastStage = null;
+  const leg = (o) => o.stage === "to_pickup" ? { a: START, b: o.pickup, km: 3.2 } : o.stage === "in_transit" ? { a: o.pickup, b: o.dropoff, km: o.distance_km } : null;
+  const here = (o) => { const l = leg(o); if (l) return { x: l.a.x + (l.b.x - l.a.x) * t, y: l.a.y + (l.b.y - l.a.y) * t }; return o.stage === "at_pickup" ? o.pickup : o.stage === "at_dropoff" ? o.dropoff : START; };
+  const paintMap = () => {
+    const o = act();
+    if (!o) return;
+    if (o.stage !== lastStage) { lastStage = o.stage; t = 0; }
+    const toPickup = o.stage === "to_pickup" || o.stage === "at_pickup";
+    const target = toPickup ? o.pickup : o.dropoff;
+    const me = here(o);
+    mapEl.innerHTML = mapSvg({ me, pins: [{ x: o.pickup.x, y: o.pickup.y, color: "#17110f", label: "Pickup" }, { x: o.dropoff.x, y: o.dropoff.y, color: "#ed1b24", label: "Drop-off" }], route: routePath(me, target) });
+    const l = leg(o);
+    if (l) { const left = l.km * (1 - t); etaChip.replaceChildren(html(icon("clock", "ico-sm")), h("b", { text: `${Math.max(1, Math.round(left * 2.4))} min` }), h("span", { text: `${left.toFixed(1)} km` })); }
+    else etaChip.replaceChildren(html(icon("pin", "ico-sm")), h("b", { text: o.stage === "at_pickup" ? "At pickup" : "At drop-off" }));
+  };
+  const iv = setInterval(() => { const o = act(); if (o && leg(o) && t < 0.92) { t += 0.05; paintMap(); } }, 2000);
+  ctx.onCleanup(() => clearInterval(iv));
 
   const paint = () => {
     const o = act();
@@ -33,10 +77,8 @@ export default function (ctx) {
     const unread = store.get().chatUnread?.[o.id] || 0;
     const st = STAGES[o.stage];
     const toPickup = o.stage === "to_pickup" || o.stage === "at_pickup";
-    const from = o.stage === "to_pickup" ? { x: 45, y: 52 } : o.pickup;
     const target = toPickup ? o.pickup : o.dropoff;
-    const me = o.stage === "to_pickup" ? { x: 45, y: 52 } : o.stage === "at_pickup" ? o.pickup : o.stage === "in_transit" ? { x: (o.pickup.x + o.dropoff.x) / 2, y: (o.pickup.y + o.dropoff.y) / 2 } : o.dropoff;
-    mapEl.innerHTML = mapSvg({ me, pins: [{ x: o.pickup.x, y: o.pickup.y, color: "#17110f", label: "Pickup" }, { x: o.dropoff.x, y: o.dropoff.y, color: "#ed1b24", label: "Drop-off" }], route: routePath(me, target) });
+    paintMap();
     top.replaceChildren(
       h("button.icon-btn.raised", { "aria-label": "Back to home", html: icon("back"), onclick: () => go("/home") }),
       h("div.online-pill.grow", {}, h("span.dot-live.on"), h("span.grow", { text: st.title })),
@@ -57,7 +99,9 @@ export default function (ctx) {
       kids.push(sl);
     }
     kids.push(h("button.btn.btn-ghost", { onclick: cancel, text: "Cancel delivery" }));
-    card.replaceChildren(h("div.content.stack.gap-4", { style: { padding: "20px 24px 8px" } }, ...kids.slice(0, -1)), h("div.footer-bar", { style: { padding: "0 24px calc(14px + var(--safe-bottom))" } }, kids.at(-1)));
+    kids[2]?.classList.add("more"); kids[3]?.classList.add("more"); kids.at(-1).classList.add("more");
+    card.classList.toggle("peek", peek);
+    card.replaceChildren(handle, h("div.content.stack.gap-4", { style: { padding: "20px 24px 8px" } }, ...kids.slice(0, -1)), h("div.footer-bar", { style: { padding: "0 24px calc(14px + var(--safe-bottom))" } }, kids.at(-1)));
   };
 
   function codeBox() {
