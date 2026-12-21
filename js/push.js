@@ -1,0 +1,38 @@
+// Simulated push notifications (FCM). The foreground handler shows a toast and stores the notification, like notification_helper.dart.
+import * as store from "./store.js";
+import { toast } from "./ui.js";
+import { go, currentPath } from "./router.js";
+import { freshOrders } from "./mock-data.js";
+
+const add = (n) => store.update("notifications", (l) => [{ id: "n" + Date.now() + Math.random(), read: false, at: new Date().toISOString(), ...n }, ...l]);
+
+export function pushNewRequest() {
+  const s = store.get();
+  if (!s.online) return toast("Go online first to receive requests", { type: "info" });
+  const fresh = freshOrders().incoming;
+  store.update("orders.incoming", (l) => (l.length ? l : fresh));
+  add({ kind: "order", title: "New delivery request nearby", body: "Ikeja City Mall to Lekki Phase 1, ₦6,500." });
+  toast("Ikeja City Mall to Lekki Phase 1", { type: "info", title: "New delivery request" });
+}
+
+export function pushBankChanged() {
+  // Security notice. Title and body come from the backend; shown as a warning toast.
+  const n = { kind: "account", title: "Your bank account was changed", body: "If this was not you, contact support right away." };
+  add(n);
+  toast(n.body, { type: "warning", title: n.title, ms: 6000 });
+}
+
+export function pushCustomerMessage(text = "Hello, I am at the gate. Please call me.") {
+  const o = store.get().orders.active;
+  if (!o) return toast("Accept a trip first", { type: "info" });
+  store.update("chat." + o.id, (l) => [...(l || []), { id: "m" + Date.now(), from: "them", text, at: new Date().toISOString(), status: "sent" }]);
+  const onChat = currentPath().startsWith(`/trip/${o.id}/chat`);
+  if (!onChat) {
+    store.update("chatUnread." + o.id, (n) => (n || 0) + 1);
+    toast(text, { type: "info", title: o.customer.name, ms: 4000 });
+  }
+}
+
+export function pushApproved() {
+  store.adminApproveAll();
+}

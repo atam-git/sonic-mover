@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F6FA" />
+  <title>Sonic Mover — redesign prototype</title>
+  <link rel="icon" href="assets/img/sonic-logo.png" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="statusbar" aria-hidden="true"><span id="clock">9:41</span><span>5G ▮▮▮</span></div>
+      <main id="app"></main>
+      <nav class="tabbar hidden-tabs" id="tabbar" aria-label="Main"></nav>
+      <div id="layer"></div>
+    </div>
+    <aside class="demo-panel" id="demo" aria-label="Demo controls"></aside>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

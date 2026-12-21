@@ -1,0 +1,117 @@
+/* Design tokens. Direction borrowed from the "Sonic driver check" reference. Named by role. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,100..125,800..900&family=Fraunces:ital,opsz,wght@1,9..144,600&family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  /* Brand */
+  --red: #ed1b24;
+  --red-press: #d8141c;
+  --deep: #a9131a;
+  --dark-red: #5e0a0e;
+  --blush: #fff0ee;
+  --blush-2: #ffdcd6;
+  --ok: #12b76a;
+  --ok-press: #0a8f52;
+  --org: #f5a524;
+
+  /* Neutrals (warm) */
+  --ink: #17110f;
+  --ink-2: #1b1112;
+  --ink-3: #2a1a1c;
+  --muted: #6e625e;
+  --faint: #a8998f;
+  --line: #ede5e2;
+  --field: #f7f3f1;
+  --card: #ffffff;
+  --overlay: rgba(27, 17, 18, 0.62);
+
+  /* Role aliases used by components */
+  --action: var(--red);
+  --action-press: var(--red-press);
+  --action-tint: #fde8e6;
+  --success: var(--ok);
+  --success-tint: #e3f7ee;
+  --warning: #b36b00;
+  --warning-tint: #fff3dc;
+  --danger: var(--red);
+  --danger-tint: #fde8e6;
+  --info: #2f6fed;
+  --info-tint: #e9f0fe;
+  --text: #3a2f2c;
+  --border: var(--line);
+  --border-strong: #ddd2ce;
+  --surface: var(--card);
+  --bg: #fbf7f6;
+
+  /* Mood grounds (set on .screen via data-mood) */
+  --ground: var(--red);
+  --ground-2: #d3131b;
+  --hero-ink: #fff;
+  --hero-sub: #ffe3df;
+  --chip-bg: rgba(0, 0, 0, 0.14);
+  --chip-ink: #fff;
+
+  /* Map */
+  --map-land: #f1ebe8;
+  --map-park: #e0ecd9;
+  --map-water: #d3e4ee;
+  --map-road: #ffffff;
+  --map-road-edge: #e3d9d5;
+
+  /* Type */
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: Archivo, Inter, system-ui, sans-serif;
+  --font-serif: Fraunces, Georgia, serif;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-22: 1.375rem;
+  --fs-28: 1.875rem;
+  --fs-34: 2.25rem;
+
+  /* Space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+
+  /* Shape */
+  --r-input: 18px;
+  --r-card: 24px;
+  --r-sheet: 32px;
+  --r-full: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(60, 0, 4, 0.06), 0 0 0 1px rgba(60, 0, 4, 0.04);
+  --shadow-2: 0 8px 22px -8px rgba(60, 0, 4, 0.28);
+  --shadow-3: 0 30px 60px -20px rgba(60, 0, 4, 0.5);
+
+  /* Motion */
+  --t-fast: 150ms;
+  --t-med: 300ms;
+  --ease: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout */
+  --tabbar-h: 68px;
+  --safe-top: 0px;
+  --safe-bottom: 0px;
+}
+
+/* Mood grounds */
+[data-mood="red"] { --ground: #ed1b24; --ground-2: #d3131b; }
+[data-mood="deep"] { --ground: #a9131a; --ground-2: #93101a; --chip-bg: rgba(0, 0, 0, 0.2); }
+[data-mood="ink"] { --ground: #1b1112; --ground-2: #2a1a1c; --hero-sub: #cdbdb8; --chip-bg: rgba(255, 255, 255, 0.08); }
+[data-mood="cream"] { --ground: #fff0ee; --ground-2: #ffdcd6; --hero-ink: #ed1b24; --hero-sub: #5a3a2e; --chip-bg: rgba(237, 27, 36, 0.09); --chip-ink: #a9131a; }
+[data-mood="green"] { --ground: #0a8f52; --ground-2: #087a45; --hero-sub: #d6f6e6; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+}
