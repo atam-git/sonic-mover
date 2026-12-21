@@ -749,3 +749,20 @@ The prototype replaces the Dojah widget with its own screens. These are the call
 ## 23. Pull to refresh and screen overlap
 - The browser's own pull-to-refresh does not work in the prototype (the page does not scroll, the app scrolls inside the phone frame). The app now has its own: pull down at the top of a list, release past the threshold, a spinner shows, the screen reloads its data and a "Up to date" toast appears. Real app: re-fetch account status, orders and wallet.
 - Overlap bug: two navigations in flight at once (for example a tab tap plus a refresh) both appended a screen, so two screens stacked and the text looked doubled. The router now keeps only the newest navigation and removes stray screens.
+
+## 24. Backend audit: what the prototype now mirrors
+
+Read from `sonic-back-end` (read only). The prototype was changed to match:
+
+- **OTP is 5 digits**, valid 5 minutes (`OTP_EXPIRED` 400, `OTP_NOT_FOUND` 404). Demo code is `12345`.
+- **Signup**: `initial-register`, then `select-method-register` (driver picks **email or SMS**), then `verify-otp`. The signup form has a "Send my verification code by" switch.
+- **Names**: letters, spaces, `'` and `-` only, max 50. Password 8 to 100 characters.
+- **Forgot password** emails a reset **link** (token valid 5 minutes). There is no code to type, so the OTP step became a "check your email" screen.
+- **Activity** uses `GET /driver/rides?filter=all|today|week|month|year`. It returns **delivered orders only**, 10 per page. The "Cancelled" filter was removed and replaced by the period filters.
+- Correction to A15: `GET /order/driver/get-route/:order_id` already returns the route, so no new ask is needed.
+
+Open asks / gaps (backend does not supply these today):
+
+- **A16** Per-day earnings series for the Money "This week" bars. `GET /driver/earning` only gives totals (`earning_today`, `earning_this_week`). Either the app sums `earning-history` rows, or the backend adds a daily series.
+- **A17** Phone format: backend wants 13 to 15 characters (country code included). The form takes `0803...` and the app must prefix `+234`.
+- **A18** Cancelled trips for the driver: no endpoint lists them. The detail screen for a cancelled trip is only reachable from a notification.
