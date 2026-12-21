@@ -492,3 +492,7 @@
 .req-track::-webkit-scrollbar { display: none; }
 .req-track .req-slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
 .req-track.many .req-slide { flex-basis: calc(100% - 40px); }
+
+/* The sheet slides over the headline, never under it */
+.stack > .sheet-card { z-index: 2; }
+.stack > .stepper-top { z-index: 3; }

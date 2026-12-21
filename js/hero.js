@@ -27,11 +27,13 @@ export function heroScreen({ mood = "red", kick, small, big, sub, back = true, o
 function collapseOnScroll(root) {
   const text = root.querySelector(":scope > .hero-text"), sheet = root.querySelector(":scope > .sheet-card");
   const list = sheet?.querySelector(":scope > .content"), foot = sheet?.querySelector(":scope > .footer-bar");
+  const bar = root.querySelector(":scope > .stepper-top"); // the step progress bar rides up with the sheet
   if (!text || !list) return;
   let H = 0, pad = null;
   const apply = () => {
     const p = H ? Math.min(1, Math.max(0, list.scrollTop / H)) : 0;
     sheet.style.transform = `translateY(${-p * H}px)`;
+    if (bar) bar.style.transform = `translateY(${-p * H}px)`;
     if (foot) foot.style.transform = `translateY(${-(1 - p) * H}px)`;
     text.style.opacity = String(1 - p);
     text.style.transform = `translateY(${-p * 16}px) scale(${1 - p * 0.04})`;
