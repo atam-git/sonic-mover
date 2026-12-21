@@ -207,6 +207,8 @@ The backend has five sections (personal_info, documents, vehicle, id_confirmatio
 | 3 Face check | `id_confirmation` | Live face, **not** a selfie holding the ID |
 | 4 Bank account | `bank_account` | Account name resolved on entry |
 
+**Who verifies what (backend):** the identity check (step 2) and the bank (step 4) are verified **at once** by the backend (Dojah webhook, bank lookup), so they show "Verified" straight after submit. Only **vehicle** and the **face photo** (step 3) wait for an admin. The one exception: if an admin had rejected the identity step before, the new check goes back to the admin. The account can therefore become `active` the moment the last auto-verified step finishes; then jump to the approval poster.
+
 A step's state is derived: if either of two sections is rejected, **Needs fixing**; else if either is pending, **Under review**; both verified, **Verified**.
 
 ### 7.2 States (one visual language everywhere)
@@ -253,12 +255,12 @@ The prototype replaces the Dojah widget with native screens. Calls behind each a
 - The account name is looked up as soon as bank and 10 digits are valid, and shown "Is this you? NAME". There is **no green tick** on the account number field (it only meant "10 digits" and misled).
 - Lookup error titles (backend codes): `BANK_ACCOUNT_NOT_FOUND`, `BANK_NOT_SUPPORTED`, `BANK_LOOKUP_UNAVAILABLE` (user may still save), `BANK_ACCOUNT_REVOKED`.
 - The Save button enables only after a passed (or "unavailable") lookup.
-- Name mismatch with the identity name shows a clear message. Edit mode warns that withdrawals pause until approved.
+- Saving verifies the account at once. The holder name stored is the one the lookup returns. The backend does not compare it with the ID name, and withdrawals do **not** pause after a change; it sends a `BANK_ACCOUNT_CHANGED` push and an email.
 - `BANK_ACCOUNT_CHANGED` push: foreground warning toast with the backend title and body, plus a notification entry.
 
 ### 7.9 Under review and approval
 - Review screen: timeline (Submitted, In review, Decision), what happens next, the mover can still browse Money and Activity.
-- **Approval:** a push of an account-status type re-reads the standing (never parse the message text). If the mover is inside the verification flow, jump straight to the celebration poster. Otherwise show a tappable toast that opens it.
+- **Approval:** the backend already pushes `ACCOUNT_APPROVED`, `ACCOUNT_REJECTED`, `ACCOUNT_SUSPENDED`, `ACCOUNT_REINSTATED`, `SECTION_VERIFIED` and `BANK_ACCOUNT_CHANGED`. On any account-status push, re-read the standing (never parse the message text). If the mover is inside the verification flow, jump straight to the celebration poster. Otherwise show a tappable toast that opens it.
 - **Poster:** full-screen red poster: logo and "Verified mover" tag on top, "you're verified" headline, avatar with check badge, name, "Mover, Lagos", trips, rating, "Mover since", then **Go online**. Confetti. Show once; dismissing calls `POST /driver/account-status/approval-seen`.
 - **Suspended:** non-dismissible. Reason, date, call and email support buttons (and copy), links to Notifications and read-only Money. No "go online".
 
@@ -312,9 +314,9 @@ A **success screen only** (green mood): seal, "Delivery complete", amount earned
 - Account menu groups: Verification (status card), Profile, Vehicle, Bank, Notifications, Settings, Help, Log out, Delete account. Avatar shown.
 - Profile: the photo is the verification selfie, locked after the check, with an explanation; email read-only ("contact support to change"). Save is gated on a real change.
 - Settings: navigation app (Google Maps, Waze), sounds, theme (Light, Dark, System), permission status for location and microphone with fix buttons, app version.
-- Notifications: grouped by day, typed icons (account, trip, payment), tap deep-links, mark all read.
+- Notifications: grouped by day, typed icons (account, trip, payment), tap deep-links, mark all read. The backend list has **no title, no unread count and no pagination**: it returns `type`, `message`, `is_read`, `order_id`, `created_at`. Map `type` to a title and icon in the app. Marking read is all-or-nothing (`PUT /driver/notification`). Delete takes `notification_id` in the body.
 - Help: call and email support, FAQs (accordion), report a problem.
-- Delete account: lists what is lost, blocked while a trip is active (backend 409) or a balance remains, typed "DELETE" confirmation.
+- Delete account: lists what is lost, blocked while a trip is active (backend 409). A wallet balance only produces a warning (the backend does not check it). Typed "DELETE" confirmation is the app's own safety step.
 - Change password: gated.
 
 ### 8.9 Chat
@@ -372,7 +374,14 @@ Build against what exists today. Where something is missing, the prototype notes
 - No rating of customers: omit the post-trip rating.
 - No message history: keep the chat thread local plus Firestore.
 
-**Not yet audited** (do these checks yourself against the backend before wiring): notification payload shapes and FCM types beyond `NEW_ORDER` and account-status types, the Agora call endpoints, the dispatched-order response shape against the request cards, bank and vehicle update rules, suspended-login handling, edit-profile field list, delete-account rules.
+**Audit part 2 (full detail in PLAN.md §25):**
+- Push types the backend sends: `NEW_ORDER`, `ACCOUNT_APPROVED`, `ACCOUNT_REJECTED`, `ACCOUNT_SUSPENDED`, `ACCOUNT_REINSTATED`, `SECTION_VERIFIED`, `BANK_ACCOUNT_CHANGED`, `CHAT`, `ORDER_CANCELLED`, `ACCEPTED`, `DECLINED`, `BROADCAST`. Ask A14 is closed.
+- Suspended movers can sign in and use only an allow list (account status, notifications, rating, rides, earnings, wallet reads). Everything else returns 403 `ACCOUNT_SUSPENDED` with the reason and date. Withdraw is blocked.
+- Edit profile accepts first name, last name (max 50), birth date and photo. Email cannot change (400 `EMAIL_CHANGE_NOT_ALLOWED`). Changing the name of a verified mover sends only personal info back to review. The photo is locked once the identity check passed.
+- Vehicle: one per mover. `VEHICLE_ALREADY_ADDED` (400) unless the old one was rejected. Public transport still demands NIN and BVN.
+- Calls: `POST /driver/initiate-call` works only with a customer on a shared order and fails if the customer has no push token. `GET /driver/call-token` does not work with a driver token; take the Agora token from the call push.
+- `GET /driver/dispatched-order` is a test helper (one vendor order, few fields). Do not build the request list on it. Requests come from the `NEW_ORDER` push and Firestore.
+- Delivery code is 4 digits.
 
 ---
 
