@@ -94,9 +94,9 @@ function paintTabs(path, visible) {
   const unreadChat = Object.values(s.chatUnread || {}).reduce((a, b) => a + b, 0);
   const waiting = s.online && !s.orders.active ? s.orders.incoming.length : 0;
   const homeBadge = waiting + unreadChat;
-  // While a trip is active a "Trip" tab appears next to Home. It opens the live trip screen (map, progress, handover).
+  // While a trip is active a "Trip" tab appears in the middle of the bar. It opens the live trip screen (map, progress, handover).
   const act = s.orders.active;
-  const tabs = act ? [TABS[0], { path: "/trip/" + act.id, label: "Trip", icon: "nav", live: true }, ...TABS.slice(1)] : TABS;
+  const tabs = act ? [...TABS.slice(0, 2), { path: "/trip/" + act.id, label: "Trip", icon: "nav", live: true }, ...TABS.slice(2)] : TABS;
   tabbar.replaceChildren(
     ...tabs.map((t) =>
       h("a", { href: "#" + t.path, "aria-current": path === t.path ? "page" : null }, html(icon(t.icon)), t.label, t.live ? h("span.badge.live", { "aria-label": "trip in progress" }) : null, t.path === "/account" && needs ? h("span.badge", { text: "!", "aria-label": "needs attention" }) : null, t.path === "/home" && homeBadge ? h("span.badge", { text: String(homeBadge), "aria-label": `${homeBadge} new` }) : null)
