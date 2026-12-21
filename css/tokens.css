@@ -117,7 +117,7 @@
 
 /* Mood grounds */
 [data-mood="red"] { --ground: #ed1b24; --ground-2: #d3131b; }
-[data-mood="deep"] { --ground: #a9131a; --ground-2: #93101a; --chip-bg: rgba(0, 0, 0, 0.2); }
+[data-mood="deep"] { --ground: #ed1b24; --ground-2: #d3131b; } /* same red as "red": one brand red on every screen */
 [data-mood="ink"] { --ground: #1b1112; --ground-2: #2a1a1c; --hero-sub: #cdbdb8; --chip-bg: rgba(255, 255, 255, 0.08); }
 [data-mood="cream"] { --ground: #fff0ee; --ground-2: #ffdcd6; --hero-ink: #ed1b24; --hero-sub: #5a3a2e; --chip-bg: rgba(237, 27, 36, 0.09); --chip-ink: #a9131a; }
 [data-mood="green"] { --ground: #0a8f52; --ground-2: #087a45; --hero-sub: #d6f6e6; }
