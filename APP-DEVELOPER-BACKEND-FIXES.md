@@ -36,7 +36,7 @@ All are additive. Shapes are in `DRIVER_APP_ADDITIONS.md`.
 - `POST /driver/bank-detail/resolve`: bank account name lookup (30 per 10 minutes per mover).
 - `account-status` and `approval-seen` now include `steps`, `progress` and `review_eta_hours`. Build the verification checklist from `steps`.
 - `verify-otp` now returns `data.session` (access and refresh token) so the app can sign the mover in right after the code, with no extra login call. It is `null` if the session could not be started; fall back to login.
-- `select-method-register` and `resend-otp` return `otp: { length, ttl_seconds }`. Use it for the number of boxes and the timer.
+- `select-method-register` and `resend-otp` return `otp: { length, expires_in_seconds }`. Use it for the number of boxes and the timer.
 - Notifications: each row has `title`, `category` and `body`. The list has `unread_count`, optional `?page&limit` (newest first, with `meta`) and `?unread=true`. `PUT` notification read accepts an optional `notification_id` to mark one row; without it, all are marked.
 - `earning-history` and `wallet/history` also accept the filter, `page`, `limit` and `type` as query string. A GET body is dropped by some proxies, so prefer the query string.
 
