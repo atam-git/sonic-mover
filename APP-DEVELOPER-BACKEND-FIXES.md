@@ -40,6 +40,12 @@ All are additive. Shapes are in `DRIVER_APP_ADDITIONS.md`.
 - Notifications: each row has `title`, `category` and `body`. The list has `unread_count`, optional `?page&limit` (newest first, with `meta`) and `?unread=true`. `PUT` notification read accepts an optional `notification_id` to mark one row; without it, all are marked.
 - `earning-history` and `wallet/history` also accept the filter, `page`, `limit` and `type` as query string. A GET body is dropped by some proxies, so prefer the query string.
 
+### Order detail, chat history and home summary
+
+- `GET /driver/orders/:order_id`: one order, same shape as `GET /driver/active-order` plus `order_number`. Returns 404 `ORDER_NOT_FOUND` when the order is not this mover's. Use it when a push notification opens an order, and to restore the order screen after a restart.
+- `GET /driver/orders/:order_id/chat?limit=50`: past messages, oldest first, as `data.messages[]` with `id`, `from` (`driver` or `user`), `message`, `created_at`. Maximum limit 200. Only the mover on the order can read it. Sending still uses `POST /driver/chat`.
+- `GET /driver/home`: one call for the home screen. Returns `driver`, `account` (standing, sections and steps, as in account-status), `wallet.balance`, `today.earnings` and `today.deliveries` (Lagos day), `active_order` (null unless the account can go online) and `unread_notifications`. Works for suspended movers.
+
 ## 4. Behaviour changes to know about
 
 - **OTP is 6 digits.** Error and hint text now says "6-digit". Remove any "5-digit" wording in the app.
@@ -56,4 +62,4 @@ Backend keeps the old behaviour for these. Do the app side first, then ask for t
 
 ## 6. Not built yet
 
-Chat history endpoint, `GET /driver/orders/:id`, `GET /driver/home` aggregate, one-call complete delivery. The app keeps using the current flows for these.
+One-call complete delivery, and extra order fields. Decided to skip: the money path and order state machine stay as they are, and the current two calls work.
