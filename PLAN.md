@@ -745,3 +745,7 @@ The prototype replaces the Dojah widget with its own screens. These are the call
 
 ## 22. Trip completed
 - The post-delivery star rating is removed. The backend has no endpoint for a driver to rate a customer or vendor (only `GET /driver/rating` and `GET /driver/review` for ratings the driver receives). The screen is now a success screen: amount earned, "Delivery complete", Back to home, View wallet.
+
+## 23. Pull to refresh and screen overlap
+- The browser's own pull-to-refresh does not work in the prototype (the page does not scroll, the app scrolls inside the phone frame). The app now has its own: pull down at the top of a list, release past the threshold, a spinner shows, the screen reloads its data and a "Up to date" toast appears. Real app: re-fetch account status, orders and wallet.
+- Overlap bug: two navigations in flight at once (for example a tab tap plus a refresh) both appended a screen, so two screens stacked and the text looked doubled. The router now keeps only the newest navigation and removes stray screens.

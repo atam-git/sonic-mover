@@ -4,6 +4,7 @@ import "./theme.js";
 import { icon } from "./icons.js";
 import { h, html, toast } from "./ui.js";
 import { demoNet } from "./api.js";
+import { enablePullRefresh } from "./pull-refresh.js";
 import { pushNewRequest, pushBankChanged, pushCustomerMessage, pushApproved } from "./push.js";
 
 const AUTH_PATHS = ["/splash", "/welcome", "/signup", "/otp", "/login", "/forgot", "/forgot/otp", "/forgot/reset", "/signup/done"];
@@ -193,6 +194,7 @@ function paintDemo() {
 paintDemo();
 
 start(document.getElementById("app"));
+enablePullRefresh(document.getElementById("app"), document.getElementById("phone"));
 
 // Ripple on every button press (from the reference)
 document.addEventListener("pointerdown", (e) => {

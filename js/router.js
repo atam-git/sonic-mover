@@ -34,7 +34,9 @@ export function start(el) {
 
 export const refresh = () => render(false, true);
 
+let renderToken = 0;
 async function render(first = false, force = false) {
+  const token = ++renderToken;
   let path = currentPath();
   const redirect = guard(path);
   if (redirect && redirect !== path) {
@@ -73,12 +75,15 @@ async function render(first = false, force = false) {
   };
   const screen = await match.loader();
   const node = await screen.default(ctx);
+  // A newer navigation started while this one was loading: drop this one. Without this two screens end up stacked on top of each other.
+  if (token !== renderToken) { ctx.cleanups.forEach((f) => f()); return; }
   view.append(node);
   const mood = node?.dataset?.mood;
   if (mood) view.dataset.mood = mood; else view.classList.add("plain");
   const phone = document.getElementById("phone");
   if (phone) phone.dataset.status = !mood || mood === "cream" || match.opts.tabs ? "dark" : "light";
   const old = host.querySelector(".screen");
+  host.querySelectorAll(".screen").forEach((x) => { if (x !== old) x.remove(); });
   if (old && !force && !first) {
     old.classList.add(goingBack ? "leave-back" : "leave");
     view.classList.add(goingBack ? "enter-back" : "enter");
