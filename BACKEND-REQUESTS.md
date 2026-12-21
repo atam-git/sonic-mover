@@ -101,3 +101,7 @@ A change is safe when it is a new endpoint, a new optional field in a response, 
 
 - C3 was first described as fully safe. It is only safe for the API response, not for Firestore (item 1).
 - `GET /driver/dispatched-order` is a test helper. The earlier idea to build the request list on it was wrong (see A22).
+
+## Update: bank codes decided (Flutterwave)
+
+B2 correction: the banks list is not missing. `GET /lookup/get-banks` already exists. The decision is to use Flutterwave codes in every app. The backend now accepts an optional `code_system` and still accepts old app codes. The wallet history response no longer returns the whole driver row. See `APP-DEVELOPER-BACKEND-FIXES.md` for what the app developer should change.
