@@ -11,6 +11,7 @@ export function apply() {
   document.documentElement.dataset.theme = t;
   const color = t === "dark" ? "#130c0d" : "#F5F6FA";
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = color; m.removeAttribute("media"); });
+  document.dispatchEvent(new Event("themechange"));
   listeners.forEach((fn) => fn(getPreference()));
 }
 

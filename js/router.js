@@ -93,6 +93,18 @@ async function render(first = false, force = false) {
     old?.remove();
     host.append(view);
   }
+  paintBars(view, !!mood);
   current = { path: pathOnly, cleanup: () => ctx.cleanups.forEach((f) => f()) };
   host.dispatchEvent(new CustomEvent("route", { detail: { path: pathOnly, tabs: !!match.opts.tabs } }));
 }
+
+// Installed app: the status bar takes the colour of whatever sits at the top of the screen, so the two blend like a native app.
+function paintBars(view, hasHero) {
+  const css = getComputedStyle(hasHero ? view : document.documentElement);
+  const color = (hasHero ? css.getPropertyValue("--ground") : css.getPropertyValue("--bg")).trim();
+  if (!color) return;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = color; m.removeAttribute("media"); });
+  lastView = [view, hasHero];
+}
+let lastView = null;
+document.addEventListener("themechange", () => { if (lastView) requestAnimationFrame(() => paintBars(...lastView)); });
