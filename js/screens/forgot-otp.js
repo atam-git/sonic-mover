@@ -1,18 +1,17 @@
-import { h, otpInput, button, toast, gateButton } from "../ui.js";
+import { h, button } from "../ui.js";
 import { authLayout, demoHint } from "./_auth.js";
-import { call } from "../api.js";
 import { go } from "../router.js";
 import * as store from "../store.js";
 
+// Backend (reset-password-request) emails a reset LINK with a token valid for 5 minutes.
+// There is no code to type, so this screen only tells the driver to open the email.
 export default function () {
   const p = store.get().session.pending || { email: "your email" };
-  const check = async (code) => {
-    try { await call(() => { if (code !== "123456") throw new Error("bad"); }); go("/forgot/reset", { replace: true }); }
-    catch { otp.error(); toast("That code is not correct.", { type: "error" }); }
-  };
-  const otp = otpInput(6, check);
-  setTimeout(() => otp.focus(), 300);
-  const cont = button("Continue", { onClick: () => check(otp.value.padEnd(6, "x")) });
-  gateButton(cont, () => otp.value.length === 6);
-  return authLayout({ small: "check your", mood: "deep", kick: "Almost there", title: "email", subtitle: `We sent a code to ${p.email}.`, body: h("div.stack.gap-4", {}, otp.el, demoHint("Use code 123456.")), footer: cont });
+  const open = button("Open the link in my email", { kind: "btn-ghost", onClick: () => go("/forgot/reset", { replace: true }) });
+  return authLayout({
+    small: "check your", mood: "deep", kick: "Almost there", title: "email",
+    subtitle: `We sent a reset link to ${p.email}. It works for 5 minutes.`,
+    body: h("div.stack.gap-4", {}, h("p.small.muted", { text: "Open the link on this phone to choose a new password." }), demoHint("Prototype: tap the button to act as the link opening.")),
+    footer: open,
+  });
 }

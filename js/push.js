@@ -37,5 +37,7 @@ export function pushCustomerMessage(text = "Hello, I am at the gate. Please call
 export function pushApproved() {
   store.adminApproveAll();
   add({ kind: "account", title: "You are approved", body: "Your account is verified. You can go online." });
+  // Waiting on the review screens: go straight to the celebration. Elsewhere: a push toast, tap to open it.
+  if (currentPath().startsWith("/verify")) return go("/verify/approved");
   toast("Tap to see it. You can go online now.", { type: "success", title: "You are approved", ms: 7000, onClick: () => go("/verify/approved") });
 }

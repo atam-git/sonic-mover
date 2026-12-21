@@ -26,6 +26,8 @@ export const friendly = (e) => (e instanceof ApiError ? e.message : "Something w
 export const rules = {
   email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Enter a valid email address"),
   phone: (v) => (/^0[789][01]\d{8}$/.test(v.replace(/\s/g, "")) ? "" : "Enter an 11 digit Nigerian number, like 0803 123 4567"),
+  // Backend: letters, spaces, apostrophe and hyphen only, max 50.
+  name: (label) => (v) => (!v.trim() ? `${label} is required` : /^[A-Za-z][A-Za-z '\-]*$/.test(v.trim()) && v.trim().length <= 50 ? "" : `${label} can only use letters, spaces, ' and -`),
   required: (label) => (v) => (v.trim() ? "" : `${label} is required`),
   password: (v) => {
     const ok = v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v);

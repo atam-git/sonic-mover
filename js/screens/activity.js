@@ -12,7 +12,10 @@ export default function () {
   let filter = "all";
   const holder = h("div.stack.gap-3");
   const paint = () => {
-    const rows = hist.filter((o) => filter === "all" || (filter === "done" ? o.status === "DELIVERED" : o.status === "CANCELLED"));
+    // GET /driver/rides?filter=all|today|week|month|year returns DELIVERED orders only.
+    const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const since = { all: 0, today: t0, week: t0 - ((now.getDay() + 6) % 7) * 864e5, month: new Date(now.getFullYear(), now.getMonth(), 1).getTime(), year: new Date(now.getFullYear(), 0, 1).getTime() }[filter];
+    const rows = hist.filter((o) => o.status === "DELIVERED" && +new Date(o.at) >= since);
     holder.replaceChildren();
     if (!rows.length) return holder.append(emptyState({ ic: "box", title: "No trips yet", text: "Go online and your trips will show up here." }));
     const groups = {};
@@ -23,7 +26,7 @@ export default function () {
       h("div", { style: { textAlign: "right" } }, h("b", { style: { color: "var(--ink)" }, text: o.status === "DELIVERED" ? naira(o.fee) : "Cancelled" }), o.status === "DELIVERED" ? h("div.tiny.muted", { text: km(o.distance_km) }) : null))))));
   };
   const total = hist.filter((o) => o.status === "DELIVERED").length;
-  const chips = h("div.filter-chips", {}, ...[["all", "All"], ["done", "Delivered"], ["cancelled", "Cancelled"]].map(([k, l]) => h("button", { "aria-pressed": String(k === filter), text: l, onclick: (e) => { filter = k; chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); paint(); } })));
+  const chips = h("div.filter-chips", {}, ...[["all", "All"], ["today", "Today"], ["week", "This week"], ["month", "This month"], ["year", "This year"]].map(([k, l]) => h("button", { "aria-pressed": String(k === filter), text: l, onclick: (e) => { filter = k; chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget))); paint(); } })));
   paint();
   const a = s.orders.active;
   const STAGE = { to_pickup: "Head to pickup", at_pickup: "At pickup", in_transit: "On the way to drop-off", at_dropoff: "Hand over the package" };
