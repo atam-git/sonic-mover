@@ -52,6 +52,7 @@
   --on-info: #1d4fb8;
   --on-warning: #7a4300;
   --on-danger: #8c1219;
+  --on-action: #a9131a;
   color-scheme: light;
 
   /* Mood grounds (set on .screen via data-mood) */
@@ -156,6 +157,8 @@
   --on-info: #8db4ff;
   --on-warning: #ffc766;
   --on-danger: #ff9aa0;
+  --on-action: #ff8a90;
+  --action-press: #ff8a90;
   --map-land: #1d1618;
   --map-park: #1b2b20;
   --map-water: #13232d;

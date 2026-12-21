@@ -1,4 +1,4 @@
-import { h, field, passwordField, button, toast } from "../ui.js";
+import { h, field, passwordField, button, toast, gateButton } from "../ui.js";
 import { authLayout, socialButtons } from "./_auth.js";
 import { call, rules, friendly, ApiError } from "../api.js";
 import { go } from "../router.js";
@@ -21,6 +21,7 @@ export default function () {
       }
     },
   });
+  gateButton(submit, () => email.valid && !!pw.value);
   return authLayout({
     back: false,
     small: "welcome back,", kick: "Mover log in", title: "log in",

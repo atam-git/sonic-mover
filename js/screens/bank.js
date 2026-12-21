@@ -1,4 +1,4 @@
-import { h, html, field, selectField, button, toast } from "../ui.js";
+import { h, html, field, selectField, button, toast, gateButton, pokeGates } from "../ui.js";
 import { icon } from "../icons.js";
 import { stepLayout } from "./_step.js";
 import * as store from "../store.js";
@@ -10,8 +10,9 @@ export default function () {
   const b = store.get().bank;
   let resolved = b.account_name || "", seq = 0;
   const nameBox = h("div.hidden", { role: "status", "aria-live": "polite" });
-  let softFail = false;
+  let softFail = false, nameState = null;
   const paintName = (state, text, code) => {
+    nameState = state; pokeGates();
     if (!state) { nameBox.className = "hidden"; nameBox.replaceChildren(); return; }
     const tone = state === "ok" ? "success" : state === "loading" ? "info" : state === "soft" ? "warning" : "danger";
     nameBox.className = "banner banner-" + tone;
@@ -41,6 +42,8 @@ export default function () {
     toast(resolved ? `${resolved} · ${bk.name}` : bk.name, { type: "success", title: "Bank account saved" });
     go("/verify", { replace: true });
   } });
+  // Enable Save only when a bank is chosen, the number is 10 digits, the lookup is done, and it passed (or was only unavailable).
+  gateButton(submit, () => bank.valid && acct.value.length === 10 && nameState !== "loading" && (!!resolved || softFail));
   return stepLayout("bank", {
     dirty: () => !!acct.value && !resolved,
     body: h("div.stack.gap-4", {}, bank.el, acct.el, nameBox, h("div.banner.banner-info", {}, html(icon("info", "ico-sm")), "The account name must match the name on your ID. Changing it later sends it for review again.")),

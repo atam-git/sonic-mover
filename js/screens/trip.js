@@ -77,6 +77,7 @@ export default function (ctx) {
         go(`/trip/${o.id}/done`, { replace: true });
       }).catch(() => {});
     } });
+    gateButton(done, () => otp.value.length === 4);
     wrap.append(otp.el, err, h("p.tiny.muted.center", { text: "Demo code: 4821" }), proofBtn, done);
     return wrap;
   }

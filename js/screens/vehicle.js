@@ -1,4 +1,4 @@
-import { h, html, field, selectField, button, toast } from "../ui.js";
+import { h, html, field, selectField, button, toast, gateButton, pokeGates } from "../ui.js";
 import { icon } from "../icons.js";
 import { stepLayout } from "./_step.js";
 import * as store from "../store.js";
@@ -52,11 +52,11 @@ export default function () {
     if (media.length) dyn.append(h("div.stack.gap-3", {}, h("h3", { text: t.certificate ? "Photo and papers" : "Photo" }), ...media));
   };
   const photoBtn = h("button.photo-slot", { onclick: async () => { await call(() => {}, { ms: 500 }); photo = true; touched = true; paintPhoto(); photoErr.classList.add("hidden"); } });
-  const paintPhoto = () => { photoBtn.className = "photo-slot" + (photo ? " filled" : ""); photoBtn.replaceChildren(html(icon(photo ? "image" : "camera", "ico-lg")), photo ? "Photo added. Tap to retake" : "Take a photo of your vehicle", ...(photo ? [h("span.tick", { html: icon("check", "ico-sm") })] : [])); };
+  const paintPhoto = () => { pokeGates(); photoBtn.className = "photo-slot" + (photo ? " filled" : ""); photoBtn.replaceChildren(html(icon(photo ? "image" : "camera", "ico-lg")), photo ? "Photo added. Tap to retake" : "Take a photo of your vehicle", ...(photo ? [h("span.tick", { html: icon("check", "ico-sm") })] : [])); };
   const photoErr = err("Add a photo of your vehicle");
   const certErr = err("Upload your vehicle papers");
   const certRow = h("button.list-row.no-lead.card", { style: { width: "100%", boxShadow: "inset 0 0 0 2px var(--line)" }, onclick: async () => { if (!cert) { await call(() => {}, { ms: 400 }); cert = "vehicle-papers.pdf"; } else cert = null; touched = true; paintCert(); certErr.classList.add("hidden"); } });
-  const paintCert = () => certRow.replaceChildren(html(icon("file")), h("div.grow", {}, h("div.bold", { text: cert || "Upload vehicle papers" }), h("div.small.muted", { text: cert ? "Tap to remove" : "Registration or proof of ownership. PDF or photo." })), html(icon(cert ? "close" : "upload", "ico-sm")));
+  const paintCert = () => { pokeGates(); certRow.replaceChildren(html(icon("file")), h("div.grow", {}, h("div.bold", { text: cert || "Upload vehicle papers" }), h("div.small.muted", { text: cert ? "Tap to remove" : "Registration or proof of ownership. PDF or photo." })), html(icon(cert ? "close" : "upload", "ico-sm"))); };
   paintTypes(); paintDyn();
   const submit = button("Submit vehicle", { onClick: async () => {
     const t = VEHICLE_TYPES.find((x) => x.id === type);
@@ -77,5 +77,19 @@ export default function () {
     toast("Vehicle saved. Next, confirm who you are.", { type: "success", title: "Vehicle submitted" });
     go("/verify/identity", { replace: true });
   } });
+  // Enable Submit only when everything this vehicle type needs is filled. Rules mirror POST /driver/add-vehicle.
+  const complete = () => {
+    const t = VEHICLE_TYPES.find((x) => x.id === type);
+    if (!t) return false;
+    if (t.details === "none") return true;
+    const filled = (f) => !!f && !!String(f.value || "").trim();
+    if (t.details !== "optional" && !(filled(F.brand) && filled(F.model))) return false;
+    if (!filled(F.color) || (t.year && !filled(F.year))) return false;
+    if (t.plate && rules.plate(F.plate?.value || "")) return false;
+    if (t.image && !photo) return false;
+    if (t.certificate && !cert) return false;
+    return true;
+  };
+  gateButton(submit, complete);
   return stepLayout("vehicle", { dirty: () => touched, body: h("div.stack.gap-6", {}, h("div.stack.gap-3", {}, h("h3", { text: "What do you use?" }), grid, typeErr), dyn), footer: submit });
 }

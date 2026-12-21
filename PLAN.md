@@ -688,3 +688,13 @@ Yes, chat exists: `POST /driver/chat { order_id, message }`, real-time messages 
 - App launch restores an in-progress trip (backend: `GET /driver/active-order`) and shows a "Trip restored" toast.
 - Bank account field shows no green tick. The tick only meant "10 digits", which misled when the lookup failed.
 - Offline bar takes its own row and pushes the app down so it never covers headers.
+
+### 18.1 Removed from the identity step (date of birth and profile photo)
+
+- The Dojah webhook (`dojah/webhook.controller.ts`) writes `birth_date`, `first_name`, `last_name` and `picture` (the selfie) when the check succeeds. Asking for them first is a duplicate, so the "About you" part is gone. The identity step is only the ID check.
+- New backend ask **A11**: the backend does not enforce 18+ anywhere. Enforce it from the Dojah date of birth and fail the check with a clear reason (for example "You must be 18 or older").
+- Profile screen now says the profile photo is the verification selfie. Before approval the avatar shows initials.
+
+### 18.2 Submit buttons are gated
+
+A primary button stays disabled until its form can be submitted (`gateButton` in `js/ui.js`): login, signup, both OTP screens, forgot, reset, change password, profile (also needs a change), vehicle (per type), bank (needs a passed or unavailable lookup), withdraw (amount in range), delivery code (4 digits).

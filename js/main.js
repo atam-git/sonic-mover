@@ -141,7 +141,6 @@ function paintDemo() {
     h("button.scn", { onclick: pushNewRequest, text: "New request arrives" }),
     h("button.scn", { onclick: () => pushCustomerMessage(), text: "Customer sends a message" }),
     h("button.scn", { onclick: pushBankChanged, text: "Bank account changed (security push)" }),
-    h("button.scn", { onclick: () => { store.set({ demoPhotoFail: true }); toast("Armed. Your next profile photo will fail the quality check.", { type: "info", title: "Demo" }); }, text: "Next profile photo fails the check" }),
     h("div.divider"),
     h("h4", { text: "Play the admin" }),
     h("button.scn", { onclick: () => store.adminApproveAll(), text: "Approve all pending steps" }),

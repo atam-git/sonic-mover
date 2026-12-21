@@ -1,4 +1,4 @@
-import { h, html, button, toast, sheet } from "../ui.js";
+import { h, html, button, toast, sheet, gateButton } from "../ui.js";
 import { icon } from "../icons.js";
 import * as store from "../store.js";
 import { go } from "../router.js";
@@ -24,6 +24,7 @@ export default function () {
   input.addEventListener("input", check);
   const quick = h("div.row.gap-2", { style: { justifyContent: "center" } }, ...[5000, 10000, avail].filter((v, i, a) => v > 0 && a.indexOf(v) === i).map((v) => h("button.chip", { style: { minHeight: "40px", padding: "0 16px", background: "var(--field)", color: "var(--ink)" }, onclick: () => { input.value = v; check(); }, text: v === avail ? "All" : naira(v) })));
   const btn = button("Continue", { onClick: confirm });
+  gateButton(btn, () => { const n = +String(input.value).replace(/\D/g, "") || 0; return n > 0 && n <= avail; });
   async function confirm() {
     const ok = await sheet({ title: "Confirm withdrawal", build: ({ body, setFoot, close }) => {
       body.append(h("div.stack.gap-2", { style: { alignItems: "center", padding: "6px 0 14px" } }, h("div.big-amount", { text: naira(amount) }), h("p.muted.center", { text: `to ${bank.account_name}` }), h("p.muted.center", { text: `${bank.bank_name} ${maskAccount(bank.account_number)}` })), h("div.banner.banner-info", {}, html(icon("clock", "ico-sm")), "Transfers usually arrive within a few minutes. The money stays in your balance until the transfer completes."));

@@ -25,7 +25,7 @@
 .btn-ghost { background: transparent; color: var(--muted); min-height: 44px; font-size: var(--fs-14); }
 .btn-ghost:hover:not(:disabled) { color: var(--ink); }
 .btn-danger { background: var(--dk); color: #fff; }
-.btn-danger-quiet { background: var(--danger-tint); color: var(--deep); }
+.btn-danger-quiet { background: var(--danger-tint); color: var(--on-action); }
 .btn-dark { background: var(--dk); color: #fff; }
 .btn-white { background: #fff; color: var(--red); }
 .btn:disabled,
@@ -279,7 +279,7 @@
 .chip-info { background: var(--info-tint); color: var(--on-info); }
 .chip-warning { background: var(--warning-tint); color: var(--warning); }
 .chip-danger { background: var(--danger-tint); color: var(--danger); }
-.chip-action { background: var(--action-tint); color: var(--deep); }
+.chip-action { background: var(--action-tint); color: var(--on-action); }
 .chip-dark { background: var(--dk); color: #fff; }
 .chip .ico { width: 14px; height: 14px; stroke-width: 2.2; }
 

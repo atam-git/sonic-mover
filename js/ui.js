@@ -207,7 +207,7 @@ export function field({ label, name, type = "text", value = "", placeholder = ""
     paintValid();
   });
   wrap.append(h("label", { for: "f-" + name }, label, optional && h("span.opt", { text: " (optional)" })), ctl, msg);
-  return { el: wrap, input, ctl, setError: setMsg, get value() { return input.value; }, set value(v) { input.value = v; paintValid(); } };
+  return { el: wrap, input, ctl, setError: setMsg, get value() { return input.value; }, set value(v) { input.value = v; paintValid(); pokeGates(); }, get valid() { return validate ? !!input.value && !validate(input.value) : !!input.value.trim(); } };
 }
 
 export function passwordField(opts) {
@@ -233,6 +233,7 @@ export function selectField({ label, name, options, value = "", placeholder = "S
     const o = options.find((x) => x.value === current);
     valEl.textContent = o ? o.label : placeholder;
     btn.classList.toggle("is-empty", !o);
+    pokeGates();
   };
   paint();
   btn.addEventListener("click", async () => {
@@ -249,6 +250,7 @@ export function selectField({ label, name, options, value = "", placeholder = "S
     el: wrap,
     setOptions(o) { options = o; },
     get value() { return current; },
+    get valid() { return !!current; },
     set value(v) { current = v; paint(); },
     setError(e) { btn.classList.toggle("invalid", !!e); msg.className = e ? "error" : "help"; msg.textContent = e || help; },
   };
@@ -304,10 +306,29 @@ export function button(label, { kind = "btn-primary", onClick, icon: ic, disable
       await onClick(e);
     } finally {
       b.classList.remove("loading");
-      b.disabled = false;
+      b.disabled = b.gate ? !b.gate() : false;
     }
   });
   return b;
+}
+
+// ---------- Submit gating ----------
+// Disable a primary button until the form can be submitted. isOk() is re-run on every input, change, click and poke.
+// Why: a disabled button tells people the form is incomplete before they tap, instead of a shake and an error after.
+export const pokeGates = () => document.dispatchEvent(new Event("gate"));
+export function gateButton(btn, isOk) {
+  btn.gate = isOk;
+  const refresh = () => {
+    if (!btn.isConnected && btn.wasConnected) return off();
+    if (btn.isConnected) btn.wasConnected = true;
+    if (!btn.classList.contains("loading")) btn.disabled = !isOk();
+  };
+  const later = () => { refresh(); setTimeout(refresh, 0); };
+  const evs = ["input", "change", "click", "gate"];
+  const off = () => evs.forEach((e) => document.removeEventListener(e, later, true));
+  evs.forEach((e) => document.addEventListener(e, later, true));
+  refresh();
+  return refresh;
 }
 
 // ---------- Page chrome ----------

@@ -1,4 +1,4 @@
-import { h, html, field, passwordField, button } from "../ui.js";
+import { h, html, field, passwordField, button, gateButton } from "../ui.js";
 import { authLayout, socialButtons } from "./_auth.js";
 import { call, rules, passwordChecks, friendly } from "../api.js";
 import { go } from "../router.js";
@@ -28,6 +28,7 @@ export default function () {
       } catch (e) { pw.setError(friendly(e)); }
     },
   });
+  gateButton(submit, () => first.valid && last.valid && email.valid && phone.valid && !rules.password(pw.value) && terms.checked);
   return authLayout({
     small: "oya,", kick: "New mover", title: "join Sonic",
     subtitle: "Two minutes. You verify your identity after.",

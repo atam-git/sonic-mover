@@ -1,4 +1,4 @@
-import { h, otpInput, button, toast } from "../ui.js";
+import { h, otpInput, button, toast, gateButton } from "../ui.js";
 import { authLayout, demoHint } from "./_auth.js";
 import { call } from "../api.js";
 import { go } from "../router.js";
@@ -12,5 +12,7 @@ export default function () {
   };
   const otp = otpInput(6, check);
   setTimeout(() => otp.focus(), 300);
-  return authLayout({ small: "check your", mood: "deep", kick: "Almost there", title: "email", subtitle: `We sent a code to ${p.email}.`, body: h("div.stack.gap-4", {}, otp.el, demoHint("Use code 123456.")), footer: button("Continue", { onClick: () => check(otp.value.padEnd(6, "x")) }) });
+  const cont = button("Continue", { onClick: () => check(otp.value.padEnd(6, "x")) });
+  gateButton(cont, () => otp.value.length === 6);
+  return authLayout({ small: "check your", mood: "deep", kick: "Almost there", title: "email", subtitle: `We sent a code to ${p.email}.`, body: h("div.stack.gap-4", {}, otp.el, demoHint("Use code 123456.")), footer: cont });
 }
