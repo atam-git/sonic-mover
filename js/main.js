@@ -219,3 +219,11 @@ function paintOffline() { const off = demoNet.offline || !navigator.onLine; bar.
 window.addEventListener("online", paintOffline);
 window.addEventListener("offline", paintOffline);
 paintOffline();
+
+// ---------- PWA ----------
+// Installable app: manifest.webmanifest plus sw.js. The browser's install prompt is kept so Settings can offer an Install button.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("service worker failed", e)));
+}
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.__installPrompt = e; document.dispatchEvent(new Event("installable")); });
+addEventListener("appinstalled", () => { window.__installPrompt = null; document.dispatchEvent(new Event("installable")); toast("Installed. Open it from your home screen.", { type: "success", title: "Sonic Mover" }); });
