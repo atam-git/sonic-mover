@@ -22,7 +22,7 @@ export default function () {
     if (verified) { const ok = await confirmDialog({ title: "Change your name?", message: "Your name is part of your verified identity. Changing it sends your identity back for review, and you cannot go online until it passes.", confirmLabel: "Change and re-verify", icon: "alert", tone: "warning" }); if (!ok) return; }
     await call(() => {}, { ms: 700 });
     store.set((x) => ({ ...x, driver: { ...x.driver, first_name: first.value, last_name: last.value, name: `${first.value} ${last.value}` } }));
-    if (verified) store.setSection(["personal_info", "documents"], "pending");
+    if (verified) store.setSection("personal_info", "pending"); // backend sets driver.is_verified false: personal info only
     toast("Profile updated", { type: "success" });
     history.back();
   } });

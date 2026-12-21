@@ -15,6 +15,16 @@ export function pushNewRequest() {
   toast("Ikeja City Mall to Lekki Phase 1", { type: "info", title: "New delivery request" });
 }
 
+// A step that the backend verifies on its own (identity check, bank lookup) can complete the account: no admin involved.
+// Backend: sendDriverApproved() runs when standing becomes active, so the approval pop-up shows and a push is sent.
+export function afterAutoVerify() {
+  const a = store.get().account;
+  if (a.standing !== "active" || !a.approval?.show_modal) return false;
+  add({ kind: "account", title: "You are approved", body: "Everything is verified. You can go online and start taking orders." });
+  go("/verify/approved", { replace: true });
+  return true;
+}
+
 export function pushBankChanged() {
   // Security notice. Title and body come from the backend; shown as a warning toast.
   const n = { kind: "account", title: "Your bank account was changed", body: "If this was not you, contact support right away." };

@@ -4,6 +4,7 @@ import { stepLayout } from "./_step.js";
 import * as store from "../store.js";
 import { call, rules, resolveAccount, friendly, BANK_ERRORS } from "../api.js";
 import { go } from "../router.js";
+import { pushBankChanged, afterAutoVerify } from "../push.js";
 import { BANKS } from "../mock-data.js";
 
 export default function () {
@@ -37,16 +38,20 @@ export default function () {
     if (!resolved && !softFail) { toast("Check the account number and the bank.", { type: "warning", title: "We could not confirm this account" }); return lookup(); }
     await call(() => {}, { ms: 700 });
     const bk = BANKS.find((x) => x.code === bank.value);
+    const before = store.get(), wasActive = before.account.standing === "active";
+    const changed = before.bank.account_number !== acct.value || before.bank.bank_code !== bk.code;
     store.set((st) => ({ ...st, bank: { bank_code: bk.code, bank_name: bk.name, account_number: acct.value, account_name: resolved || "" } }));
-    store.setSection("bank_account", "pending");
-    toast(resolved ? `${resolved} · ${bk.name}` : bk.name, { type: "success", title: "Bank account saved" });
-    go("/verify", { replace: true });
+    // Backend: a saved account that passed the lookup is verified at once (is_verified true), no admin review. The holder name is the one the lookup returned.
+    store.setSection("bank_account", "verified");
+    toast(resolved ? `${resolved} · ${bk.name}` : bk.name, { type: "success", title: "Bank account verified" });
+    if (wasActive && changed) setTimeout(pushBankChanged, 1200); // backend sends a push and an email for every change
+    if (!afterAutoVerify()) go("/verify", { replace: true });
   } });
   // Enable Save only when a bank is chosen, the number is 10 digits, the lookup is done, and it passed (or was only unavailable).
   gateButton(submit, () => bank.valid && acct.value.length === 10 && nameState !== "loading" && (!!resolved || softFail));
   return stepLayout("bank", {
     dirty: () => !!acct.value && !resolved,
-    body: h("div.stack.gap-4", {}, bank.el, acct.el, nameBox, h("div.banner.banner-info", {}, html(icon("info", "ico-sm")), "The account name must match the name on your ID. Changing it later sends it for review again.")),
+    body: h("div.stack.gap-4", {}, bank.el, acct.el, nameBox, h("div.banner.banner-info", {}, html(icon("info", "ico-sm")), "Withdrawals go to this account. We confirm the account name with your bank, and tell you by email and in the app whenever it changes.")),
     footer: submit,
   });
 }

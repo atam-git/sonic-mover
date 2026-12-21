@@ -16,7 +16,7 @@ export default function () {
   conf.input.addEventListener("input", () => (btn.disabled = conf.value !== "DELETE" || blocked));
   return h("div.stack", { style: { flex: 1, minHeight: 0 } }, pageHeader({ title: "Delete account" }),
     h("div.content.stack.gap-4", {}, h("div.banner.banner-danger", {}, html(icon("alert", "ico-sm")), h("div", {}, h("span.banner-title", { text: "This cannot be undone" }), "Your profile, trips and verification are removed.")),
-      s.wallet.balance > 0 ? h("div.banner.banner-warning", {}, html(icon("wallet", "ico-sm")), `You still have ${naira(s.wallet.balance)}. Withdraw it first.`) : null,
+      s.wallet.balance > 0 ? h("div.banner.banner-warning", {}, html(icon("wallet", "ico-sm")), `You still have ${naira(s.wallet.balance)} in your wallet. You cannot withdraw it after the account is deleted. Withdraw it first.`) : null,
       blocked ? h("div.banner.banner-warning", {}, html(icon("nav", "ico-sm")), "Finish or cancel your active delivery first.") : null,
       conf.el), h("div.footer-bar", {}, btn));
 }

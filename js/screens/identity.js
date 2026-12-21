@@ -4,6 +4,7 @@ import { stepLayout } from "./_step.js";
 import * as store from "../store.js";
 import { call, rules } from "../api.js";
 import { go } from "../router.js";
+import { afterAutoVerify } from "../push.js";
 import { identityWidget } from "../verify-meta.js";
 import { checkList } from "../checks.js";
 import { demoNet } from "../api.js";
@@ -48,9 +49,12 @@ export default function () {
     const done = await widget();
     if (!done) return;
     store.update("drafts.kyc", null);
-    store.setSection(["personal_info", "documents"], "pending");
-    toast("We will tell you the moment it is checked.", { type: "success", title: "ID submitted" });
-    go("/verify/selfie", { replace: true });
+    // Backend (Dojah webhook): a passed check marks personal info and documents verified at once. Only a check that follows an admin
+    // rejection goes back to the admin to decide again.
+    const wasRejected = ["personal_info", "documents"].some((k) => store.get().account.sections[k]?.status === "rejected");
+    store.setSection(["personal_info", "documents"], wasRejected ? "pending" : "verified");
+    toast(wasRejected ? "An admin will check it again and tell you." : "Your ID is confirmed. One more step.", { type: "success", title: wasRejected ? "ID submitted" : "Identity verified" });
+    if (!afterAutoVerify()) go("/verify/selfie", { replace: true });
   }
 
   // Simulated Dojah widget. Closing mid-way saves the stage so the next launch resumes (KycReferenceStore).
