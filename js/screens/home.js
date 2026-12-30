@@ -4,6 +4,7 @@ import { icon } from "../icons.js";
 import * as store from "../store.js";
 import { mapSvg, routePath } from "../map.js";
 import { statusCard } from "../status-card.js";
+import { badgeNudge } from "../badge.js";
 import { go } from "../router.js";
 import { naira, km, mins, greeting, initials } from "../format.js";
 import { freshOrders } from "../mock-data.js";
@@ -84,6 +85,8 @@ export default function (ctx) {
     const kids = [];
     const card = statusCard();
     if (card) kids.push(card);
+    const nudge = !card && !active && !showReq ? badgeNudge() : null;
+    if (nudge) kids.push(nudge);
     if (active) kids.push(h("button.card", { style: { textAlign: "left", width: "100%" }, onclick: () => go("/trip/" + active.id) }, h("div.row.gap-3", {}, html(icon("nav")), h("div.grow", {}, h("b", { text: "Trip in progress" }), h("div.small.muted", { text: active.title })), html(icon("chevron", "ico-sm")))));
     else if (showReq) {
       kids.push(carousel(incoming));

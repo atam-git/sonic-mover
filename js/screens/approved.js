@@ -6,6 +6,8 @@ import { heroScreen } from "../hero.js";
 import { sealOk, star, burstPath } from "../shapes.js";
 import { confetti } from "../confetti.js";
 import { initials } from "../format.js";
+import { openBadge } from "../badge.js";
+import { icon } from "../icons.js";
 
 // Approval celebration. Poster style from the reference. Backend: approval.show_modal then POST /driver/account-status/approval-seen.
 export default function () {
@@ -22,5 +24,5 @@ export default function () {
       <div class="st"><div><b>${d.trips}</b><span>Trips</span></div><div><b>${d.rating}</b><span>Rating</span></div><div><b>${new Date(d.since).getFullYear()}</b><span>Mover since</span></div></div></div>
     <span class="shine"></span>` });
   return heroScreen({ mood: "red", back: false, bare: true, body: h("div.stack.gap-4.scroll", { style: { flex: 1, minHeight: 0, padding: "8px 24px calc(24px + var(--safe-bottom))" } }, poster,
-    h("div.stack.gap-2", {}, button("Go online", { kind: "btn-white", onClick: () => { store.set({ online: true }); go("/home", { replace: true }); } }), h("button.btn.btn-ghost", { style: { color: "#fff" }, onclick: () => go("/home", { replace: true }), text: "Not now" }))) });
+    h("div.stack.gap-2", {}, h("div.row.gap-2", {}, h("div.grow", { style: { display: "flex" } }, button("Go online", { kind: "btn-white", onClick: () => { store.set({ online: true }); go("/home", { replace: true }); } })), h("button.btn.badge-share", { type: "button", "aria-label": "Share my badge", html: icon("share"), onclick: openBadge })), h("button.btn.btn-ghost", { style: { color: "#fff" }, onclick: () => go("/home", { replace: true }), text: "Not now" }))) });
 }

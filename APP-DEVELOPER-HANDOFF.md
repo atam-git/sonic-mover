@@ -426,3 +426,7 @@ These now exist, so you can build against them instead of working around their a
 - `verify-otp` returns a `session` (access and refresh tokens). `select-method-register` and `resend-otp` return `otp: { length: 6, expires_in_seconds: 300 }`.
 - Public transport no longer needs a NIN, NIN name and BVN on `add-vehicle`.
 - **Still open (workarounds in section 11):** the Firestore handover-code leak, the one-call delivery complete, the request list, banks list (needs one code system), and the rest of BACKEND-REQUESTS.md.
+
+## Share your badge (verified movers)
+
+No backend change. The app draws the badge image on the phone from data it already has (name, photo, trips, rating, since) and opens the native share sheet with the PNG and a caption. Entry points, in order: the approval celebration (share icon beside Go online), a one-time card on Home (hidden after the first share), and Account > Share my badge. Prototype: js/badge.js. Store flag: account.badge.shared (local only).

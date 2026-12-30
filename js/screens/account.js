@@ -6,6 +6,7 @@ import { go } from "../router.js";
 import { tabScreen } from "../tab-screen.js";
 import { initials } from "../format.js";
 import { STEPS, nextStep } from "../verify-meta.js";
+import { openBadge } from "../badge.js";
 
 const row = (ic, title, sub, href, tint, right) => h("button.list-row", { onclick: () => go(href) }, h("div.lead" + (tint ? ".tint-" + tint : ""), { html: icon(ic) }), h("div.grow", {}, h("div.title", { text: title }), sub && h("div.sub", { text: sub })), right || html(icon("chevron", "ico-sm chev")));
 
@@ -23,7 +24,7 @@ export default function (ctx) {
   const logout = async () => { const ok = await confirmDialog({ title: "Log out?", message: "You will go offline and stop receiving requests.", confirmLabel: "Log out", icon: "logout" }); if (ok) { store.set((x) => ({ ...x, online: false, session: { ...x.session, loggedIn: false } })); go("/login", { replace: true }); } };
   return tabScreen({ kick: d.name, small: "hi there,", big: d.first_name, body: h("div.stack.gap-4", {},
     pass,
-    h("div.list", {}, verifyRow),
+    h("div.list", {}, verifyRow, st === "active" ? h("button.list-row", { onclick: openBadge }, h("div.lead.tint-action", { html: icon("share") }), h("div.grow", {}, h("div.title", { text: "Share my badge" }), h("div.sub", { text: "Post your verified flyer" })), html(icon("chevron", "ico-sm chev"))) : null),
     h("div.section-title", { style: { margin: "4px 0 0" }, text: "Your details" }),
     h("div.list", {}, row("user", "Profile", d.email, "/account/profile"), row("car", "Vehicle", s.vehicle.type ? [s.vehicle.brand, s.vehicle.model, s.vehicle.plate].filter(Boolean).join(" · ") || "Public transport" : "Not added yet", "/account/vehicle"), row("bank", "Bank account", s.bank.bank_name ? `${s.bank.bank_name} ••••${s.bank.account_number.slice(-4)}` : "Not added yet", "/account/bank"), row("id", "Identity documents", "Status and history", "/account/documents")),
     h("div.section-title", { style: { margin: "4px 0 0" }, text: "More" }),

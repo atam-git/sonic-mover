@@ -496,3 +496,11 @@
 /* The sheet slides over the headline, never under it */
 .stack > .sheet-card { z-index: 2; }
 .stack > .stepper-top { z-index: 3; }
+
+/* Badge share sheet + approval share button */
+.badge-opt { flex: none; border: 1.5px solid var(--line); background: var(--card, #fff); color: var(--ink); border-radius: 99px; padding: 9px 16px; font: 600 14px var(--font-sans, Inter, sans-serif); cursor: pointer; }
+.badge-opt[aria-checked="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.badge-opt.sw { padding: 4px; border-radius: 50%; }
+.badge-opt.sw i { display: block; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.12); }
+.badge-opt.sw[aria-checked="true"] { background: transparent; box-shadow: 0 0 0 2.5px var(--red); }
+.badge-share { flex: none; width: 56px; padding: 0; background: rgba(255,255,255,.18); color: #fff; border-radius: 99px; display: grid; place-items: center; }
