@@ -1,9 +1,9 @@
-// Light, dark or follow the device. Saved on its own key so switching demo scenarios does not reset it.
+// Light by default; dark or follow the device on request (Settings). Saved on its own key so switching demo scenarios does not reset it.
 const KEY = "sonic-mover-redesign/theme";
 const mq = window.matchMedia("(prefers-color-scheme: dark)");
 const listeners = new Set();
 
-export const getPreference = () => localStorage.getItem(KEY) || "system";
+export const getPreference = () => localStorage.getItem(KEY) || "light";
 export const resolved = () => (getPreference() === "system" ? (mq.matches ? "dark" : "light") : getPreference());
 
 export function apply() {
@@ -16,8 +16,7 @@ export function apply() {
 }
 
 export function setPreference(p) {
-  if (p === "system") localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, p);
+  localStorage.setItem(KEY, p);
   apply();
 }
 
